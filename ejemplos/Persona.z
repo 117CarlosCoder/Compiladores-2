@@ -1,0 +1,30 @@
+public class Persona {
+    String nombre;
+    int edad;
+    int[] notas;
+
+    public Persona(String nombreParam, int edadParam) {
+        nombre = nombreParam;
+        edad = edadParam;
+        notas = new int[3];
+    }
+
+    public Persona() {
+        nombre = "Sin nombre";
+        edad = 0;
+    }
+
+    public void saludar() {
+        String saludo = "Hola " + nombre;
+        println(saludo);
+    }
+
+    public int calcularAnioNacimiento(int anioActual) {
+        int anio = anioActual - edad;
+        if (anio < 2000) {
+            boolean antiguo = true;
+            println(antiguo);
+        }
+        return anio;
+    }
+}
