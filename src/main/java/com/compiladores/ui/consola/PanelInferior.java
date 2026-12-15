@@ -1,6 +1,7 @@
 package com.compiladores.ui.consola;
 
 import com.compiladores.semantico.tabla.Simbolo;
+import com.compiladores.servicio.modelo.ErrorCompilacion;
 import com.compiladores.ui.tema.TemaUi;
 import com.compiladores.ui.util.FabricaComponentes;
 import org.kordamp.ikonli.feather.Feather;
@@ -12,82 +13,75 @@ import java.util.List;
 
 public class PanelInferior extends JPanel {
 
-    private static final String[] COLUMNAS_SIMBOLOS = {
-            "Nombre", "Categoría", "Tipo", "Ámbito", "Archivo", "Línea", "Columna", "Posición"
-    };
+    private static final int TAB_CONSOLA = 0;
+    private static final int TAB_SIMBOLOS = 1;
+    private static final int TAB_TIPOS = 2;
+    private static final int TAB_ERRORES = 3;
 
     private final JTabbedPane pestanas;
-    private final JTextArea areaConsola;
-    private final JTextArea areaErrores;
-    private final DefaultTableModel modeloSimbolos;
+    private final PanelConsola panelConsola;
+    private final PanelTablaSimbolos panelSimbolos;
+    private final PanelTablaTipos panelTipos;
+    private final PanelErrores panelErrores;
+    private final PanelCodigoC3D panelC3D;
+    private final PanelAssembler panelAssembler;
+    private final PanelAstVisual panelAst;
 
-    public PanelInferior() {
+    public PanelInferior(Runnable alExportarC, Runnable alExportarAsm,
+                         Runnable alExportarDot, Runnable alExportarSvg) {
         super(new BorderLayout());
 
         pestanas = new JTabbedPane();
         pestanas.setFont(TemaUi.FUENTE_UI_BOLD);
 
-        areaConsola = FabricaComponentes.areaSoloLectura();
-        areaErrores = FabricaComponentes.areaSoloLectura();
+        panelConsola = new PanelConsola();
+        panelSimbolos = new PanelTablaSimbolos();
+        panelTipos = new PanelTablaTipos();
+        panelErrores = new PanelErrores();
+        panelC3D = new PanelCodigoC3D(alExportarC);
+        panelAssembler = new PanelAssembler(alExportarAsm);
+        panelAst = new PanelAstVisual(alExportarDot, alExportarSvg);
 
-        modeloSimbolos = new DefaultTableModel(COLUMNAS_SIMBOLOS, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-        JTable tablaSimbolos = new JTable(modeloSimbolos);
-        tablaSimbolos.setFont(TemaUi.FUENTE_UI);
-        tablaSimbolos.getTableHeader().setFont(TemaUi.FUENTE_UI_BOLD);
-        tablaSimbolos.setRowHeight(24);
-        tablaSimbolos.setShowHorizontalLines(true);
-        tablaSimbolos.setFillsViewportHeight(true);
-
-        pestanas.addTab("Consola", FabricaComponentes.icono(Feather.TERMINAL), FabricaComponentes.scrollLimpio(areaConsola));
-        pestanas.addTab("Errores", FabricaComponentes.icono(Feather.ALERT_TRIANGLE), FabricaComponentes.scrollLimpio(areaErrores));
-        pestanas.addTab("Tabla de Símbolos", FabricaComponentes.icono(Feather.LIST), FabricaComponentes.scrollLimpio(tablaSimbolos));
-        pestanas.addTab("Código C3D (C)", FabricaComponentes.icono(Feather.CODE), FabricaComponentes.panelMensajeCentrado("Próxima fase: Código de Tres Direcciones"));
-        pestanas.addTab("AST / ParseTree", FabricaComponentes.icono(Feather.GIT_BRANCH), FabricaComponentes.panelMensajeCentrado("Próxima fase: Visualización con Graphviz"));
+        pestanas.addTab("Consola", FabricaComponentes.icono(Feather.TERMINAL), panelConsola);
+        pestanas.addTab("Tabla de Símbolos", FabricaComponentes.icono(Feather.LIST), panelSimbolos);
+        pestanas.addTab("Tabla de Tipos", FabricaComponentes.icono(Feather.TAG), panelTipos);
+        pestanas.addTab("Errores", FabricaComponentes.icono(Feather.ALERT_TRIANGLE), panelErrores);
+        pestanas.addTab("Código C3D (C)", FabricaComponentes.icono(Feather.CODE), panelC3D);
+        pestanas.addTab("Assembler RISC-V (.s)", FabricaComponentes.icono(Feather.CPU), panelAssembler);
+        pestanas.addTab("AST / ParseTree", FabricaComponentes.icono(Feather.GIT_BRANCH), panelAst);
 
         add(pestanas, BorderLayout.CENTER);
     }
 
     public void mostrarConsola(String texto) {
-        areaConsola.setText(texto != null ? texto : "");
-        areaConsola.setCaretPosition(0);
+        panelConsola.mostrar(texto);
     }
 
-    public void mostrarErrores(List<String> errores) {
-        areaErrores.setText((errores == null || errores.isEmpty())
-                ? "Sin errores léxicos ni sintácticos."
-                : String.join("\n", errores));
-        areaErrores.setCaretPosition(0);
+    public void mostrarErrores(List<ErrorCompilacion> errores) {
+        panelErrores.mostrar(errores);
     }
 
     public void mostrarSimbolos(List<Simbolo> simbolos) {
-        modeloSimbolos.setRowCount(0);
-        if (simbolos == null) return;
-        for (Simbolo s : simbolos) {
-            modeloSimbolos.addRow(new Object[]{
-                    s.getFirma(),
-                    s.getCategoria().name(),
-                    s.getTipo() != null ? s.getTipo().toString() : "-",
-                    s.getAmbito(),
-                    s.getArchivo() != null ? s.getArchivo() : "-",
-                    s.getLinea(),
-                    s.getColumna(),
-                    s.getPosicion() >= 0 ? s.getPosicion() : "-"
-            });
-        }
+        panelSimbolos.mostrar(simbolos);
+        panelTipos.mostrarDesdeSimbolos(simbolos);
     }
 
     public void limpiar() {
-        areaConsola.setText("");
-        areaErrores.setText("");
-        modeloSimbolos.setRowCount(0);
+        panelConsola.limpiar();
+        panelSimbolos.limpiar();
+        panelTipos.cargarPrimitivos();
+        panelErrores.limpiar();
+        panelC3D.limpiar();
+        panelAssembler.limpiar();
+        panelAst.limpiar();
     }
 
-    public void seleccionarPestana(int indice) {
-        pestanas.setSelectedIndex(indice);
-    }
+    public void irAConsola() { pestanas.setSelectedIndex(TAB_CONSOLA); }
+    public void irASimbolos() { pestanas.setSelectedIndex(TAB_SIMBOLOS); }
+    public void irATipos() { pestanas.setSelectedIndex(TAB_TIPOS); }
+    public void irAErrores() { pestanas.setSelectedIndex(TAB_ERRORES); }
+
+    public DefaultTableModel getModeloSimbolos() { return panelSimbolos.getModelo(); }
+    public DefaultTableModel getModeloTipos() { return panelTipos.getModelo(); }
+    public DefaultTableModel getModeloErrores() { return panelErrores.getModelo(); }
 }
