@@ -8,9 +8,9 @@ public class Parametro extends NodoAST {
 
     private final String tipo;
     private final String nombre;
-    private final String tipoParametro;
+    private final TipoParametro tipoParametro;
 
-    public Parametro(String tipo, String nombre, String tipoParametro, int linea, int columna) {
+    public Parametro(String tipo, String nombre, TipoParametro tipoParametro, int linea, int columna) {
         super(linea, columna);
         this.tipo = tipo;
         this.nombre = nombre;

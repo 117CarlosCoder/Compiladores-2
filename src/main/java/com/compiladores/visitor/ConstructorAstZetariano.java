@@ -157,8 +157,9 @@ public class ConstructorAstZetariano extends zetarianoBaseVisitor<NodoAST> {
     public NodoAST visitCondicionalSi(zetarianoParser.CondicionalSiContext ctx) {
         Expresion cond = (Expresion) visit(ctx.expresion());
         Bloque entonces = comoBloque((Instruccion) visit(ctx.instruccion(0)));
+        String etiquetaSino = ctx.SINO() != null ? ctx.SINO().getText() : null;
         Bloque sino = ctx.instruccion().size() > 1 ? comoBloque((Instruccion) visit(ctx.instruccion(1))) : null;
-        return new CondicionalSi(cond, entonces, Collections.emptyList(), sino, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
+        return new CondicionalSi(ctx.getStart().getText(), etiquetaSino, cond, entonces, Collections.emptyList(), sino, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
     }
 
     @Override
@@ -168,15 +169,17 @@ public class ConstructorAstZetariano extends zetarianoBaseVisitor<NodoAST> {
         for (zetarianoParser.CasoSwitchContext c : ctx.casoSwitch()) {
             casos.add((CasoSwitch) visit(c));
         }
+        String etiquetaDefecto = null;
         Bloque defecto = null;
         if (ctx.defectoSwitch() != null) {
+            etiquetaDefecto = ctx.defectoSwitch().getStart().getText();
             List<Instruccion> instsDef = new ArrayList<>();
             for (zetarianoParser.InstruccionContext i : ctx.defectoSwitch().instruccion()) {
                 instsDef.add((Instruccion) visit(i));
             }
             defecto = new Bloque(instsDef, ctx.defectoSwitch().getStart().getLine(), ctx.defectoSwitch().getStart().getCharPositionInLine());
         }
-        return new CondicionalSwitch(expr, casos, defecto, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
+        return new CondicionalSwitch(ctx.getStart().getText(), etiquetaDefecto, expr, casos, defecto, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
     }
 
     @Override
@@ -186,21 +189,21 @@ public class ConstructorAstZetariano extends zetarianoBaseVisitor<NodoAST> {
         for (zetarianoParser.InstruccionContext i : ctx.instruccion()) {
             insts.add((Instruccion) visit(i));
         }
-        return new CasoSwitch(valor, insts, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
+        return new CasoSwitch(ctx.getStart().getText(), valor, insts, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
     }
 
     @Override
     public NodoAST visitCicloMientras(zetarianoParser.CicloMientrasContext ctx) {
         Expresion cond = (Expresion) visit(ctx.expresion());
         Bloque ambito = comoBloque((Instruccion) visit(ctx.instruccion()));
-        return new CicloMientras(cond, ambito, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
+        return new CicloMientras(ctx.getStart().getText(), cond, ambito, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
     }
 
     @Override
     public NodoAST visitCicloHacer(zetarianoParser.CicloHacerContext ctx) {
         Bloque ambito = (Bloque) visit(ctx.bloque());
         Expresion cond = (Expresion) visit(ctx.expresion());
-        return new CicloHacer(ambito, cond, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
+        return new CicloHacer(ctx.getStart().getText(), ambito, cond, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
     }
 
     @Override
@@ -209,7 +212,7 @@ public class ConstructorAstZetariano extends zetarianoBaseVisitor<NodoAST> {
         Expresion cond = ctx.expresion() != null ? (Expresion) visit(ctx.expresion()) : null;
         Instruccion paso = ctx.paraPaso() != null ? (Instruccion) visit(ctx.paraPaso()) : null;
         Bloque ambito = comoBloque((Instruccion) visit(ctx.instruccion()));
-        return new CicloPara(inicio, cond, paso, ambito, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
+        return new CicloPara(ctx.getStart().getText(), inicio, cond, paso, ambito, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
     }
 
     @Override
@@ -392,7 +395,7 @@ public class ConstructorAstZetariano extends zetarianoBaseVisitor<NodoAST> {
             for (zetarianoParser.ParametroContext p : ctx.parametro()) {
                 int dims = p.CORCHETE_IZQ().size();
                 String tipo = p.tipo().getText() + "[]".repeat(dims);
-                String tipoParametro = dims > 0 ? "ARREGLO" : "VALOR";
+                TipoParametro tipoParametro = dims > 0 ? TipoParametro.ARREGLO : TipoParametro.VALOR;
                 params.add(new Parametro(tipo, p.ID().getText(), tipoParametro, p.getStart().getLine(), p.getStart().getCharPositionInLine()));
             }
         }

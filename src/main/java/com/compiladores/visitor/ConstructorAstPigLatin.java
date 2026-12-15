@@ -222,29 +222,30 @@ public class ConstructorAstPigLatin extends piglatinBaseVisitor<NodoAST> {
             sinoSi.add((CondicionalSi) visit(rama));
         }
 
+        String etiquetaSino = ctx.ramaSino() != null ? ctx.ramaSino().getStart().getText() : null;
         Bloque sino = ctx.ramaSino() != null ? (Bloque) visit(ctx.ramaSino().bloque()) : null;
-        return new CondicionalSi(condicion, entonces, sinoSi, sino, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
+        return new CondicionalSi(ctx.getStart().getText(), etiquetaSino, condicion, entonces, sinoSi, sino, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
     }
 
     @Override
     public NodoAST visitRamaSinoSi(piglatinParser.RamaSinoSiContext ctx) {
         Expresion condicion = (Expresion) visit(ctx.expresion());
         Bloque entonces = (Bloque) visit(ctx.bloque());
-        return new CondicionalSi(condicion, entonces, Collections.emptyList(), null, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
+        return new CondicionalSi(ctx.getStart().getText(), null, condicion, entonces, Collections.emptyList(), null, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
     }
 
     @Override
     public NodoAST visitCicloMientras(piglatinParser.CicloMientrasContext ctx) {
         Expresion cond = (Expresion) visit(ctx.expresion());
         Bloque ambito = (Bloque) visit(ctx.bloque());
-        return new CicloMientras(cond, ambito, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
+        return new CicloMientras(ctx.getStart().getText(), cond, ambito, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
     }
 
     @Override
     public NodoAST visitCicloHacer(piglatinParser.CicloHacerContext ctx) {
         Bloque ambito = (Bloque) visit(ctx.bloque());
         Expresion cond = (Expresion) visit(ctx.expresion());
-        return new CicloHacer(ambito, cond, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
+        return new CicloHacer(ctx.getStart().getText(), ambito, cond, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
     }
 
     @Override
@@ -253,7 +254,7 @@ public class ConstructorAstPigLatin extends piglatinBaseVisitor<NodoAST> {
         Expresion cond = (Expresion) visit(ctx.expresion());
         Instruccion paso = (Instruccion) visit(ctx.paraPaso());
         Bloque ambito = (Bloque) visit(ctx.bloque());
-        return new CicloPara(inicio, cond, paso, ambito, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
+        return new CicloPara(ctx.getStart().getText(), inicio, cond, paso, ambito, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
     }
 
     @Override

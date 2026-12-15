@@ -151,15 +151,18 @@ public class ConstructorAstY extends yBaseVisitor<NodoAST> {
         for (int i = 1; i < numExpresiones; i++) {
             Expresion cond = (Expresion) visit(ctx.expresion(i));
             Bloque b = (Bloque) visit(ctx.bloque(i));
-            sinoSi.add(new CondicionalSi(cond, b, Collections.emptyList(), null, b.getLinea(), b.getColumna()));
+            String etiquetaRama = ctx.SINO(i - 1).getText();
+            sinoSi.add(new CondicionalSi(etiquetaRama, null, cond, b, Collections.emptyList(), null, b.getLinea(), b.getColumna()));
         }
 
+        String etiquetaSino = null;
         Bloque sino = null;
         if (ctx.CONTRARIO() != null) {
+            etiquetaSino = ctx.CONTRARIO().getText();
             sino = (Bloque) visit(ctx.bloque(ctx.bloque().size() - 1));
         }
 
-        return new CondicionalSi(condPrincipal, bloquePrincipal, sinoSi, sino, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
+        return new CondicionalSi(ctx.getStart().getText(), etiquetaSino, condPrincipal, bloquePrincipal, sinoSi, sino, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
     }
 
     @Override
@@ -169,8 +172,10 @@ public class ConstructorAstY extends yBaseVisitor<NodoAST> {
         for (yParser.CasoElegirContext c : ctx.casoElegir()) {
             casos.add((CasoSwitch) visit(c));
         }
+        String etiquetaDefecto = null;
         Bloque defecto = null;
         if (ctx.siempreElegir() != null) {
+            etiquetaDefecto = ctx.siempreElegir().getStart().getText();
             if (ctx.siempreElegir().bloque() != null) {
                 defecto = (Bloque) visit(ctx.siempreElegir().bloque());
             } else {
@@ -181,7 +186,7 @@ public class ConstructorAstY extends yBaseVisitor<NodoAST> {
                 defecto = new Bloque(insts, ctx.siempreElegir().getStart().getLine(), ctx.siempreElegir().getStart().getCharPositionInLine());
             }
         }
-        return new CondicionalSwitch(expr, casos, defecto, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
+        return new CondicionalSwitch(ctx.getStart().getText(), etiquetaDefecto, expr, casos, defecto, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
     }
 
     @Override
@@ -196,21 +201,21 @@ public class ConstructorAstY extends yBaseVisitor<NodoAST> {
                 insts.add((Instruccion) visit(i));
             }
         }
-        return new CasoSwitch(valor, insts, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
+        return new CasoSwitch(ctx.getStart().getText(), valor, insts, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
     }
 
     @Override
     public NodoAST visitCicloMientras(yParser.CicloMientrasContext ctx) {
         Expresion cond = (Expresion) visit(ctx.expresion());
         Bloque ambito = (Bloque) visit(ctx.bloque());
-        return new CicloMientras(cond, ambito, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
+        return new CicloMientras(ctx.getStart().getText(), cond, ambito, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
     }
 
     @Override
     public NodoAST visitCicloHacer(yParser.CicloHacerContext ctx) {
         Bloque ambito = (Bloque) visit(ctx.bloque());
         Expresion cond = (Expresion) visit(ctx.expresion());
-        return new CicloHacer(ambito, cond, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
+        return new CicloHacer(ctx.getStart().getText(), ambito, cond, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
     }
 
     @Override
@@ -219,7 +224,7 @@ public class ConstructorAstY extends yBaseVisitor<NodoAST> {
         Expresion cond = (Expresion) visit(ctx.expresion());
         Instruccion paso = (Instruccion) visit(ctx.paraPaso());
         Bloque ambito = (Bloque) visit(ctx.bloque());
-        return new CicloPara(inicio, cond, paso, ambito, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
+        return new CicloPara(ctx.getStart().getText(), inicio, cond, paso, ambito, ctx.getStart().getLine(), ctx.getStart().getCharPositionInLine());
     }
 
     @Override
@@ -368,11 +373,11 @@ public class ConstructorAstY extends yBaseVisitor<NodoAST> {
         if (ctx != null) {
             for (yParser.ParametroContext p : ctx.parametro()) {
                 if (p instanceof yParser.ParamNormalContext pn) {
-                    params.add(new Parametro(pn.tipo().getText(), pn.ID().getText(), "VALOR", pn.getStart().getLine(), pn.getStart().getCharPositionInLine()));
+                    params.add(new Parametro(pn.tipo().getText(), pn.ID().getText(), TipoParametro.VALOR, pn.getStart().getLine(), pn.getStart().getCharPositionInLine()));
                 } else if (p instanceof yParser.ParamArregloContext pa) {
-                    params.add(new Parametro(pa.tipo().getText(), pa.ID().getText(), "ARREGLO", pa.getStart().getLine(), pa.getStart().getCharPositionInLine()));
+                    params.add(new Parametro(pa.tipo().getText(), pa.ID().getText(), TipoParametro.ARREGLO, pa.getStart().getLine(), pa.getStart().getCharPositionInLine()));
                 } else if (p instanceof yParser.ParamEstructuraContext pe) {
-                    params.add(new Parametro(pe.tipo().getText(), pe.ID().getText(), "ESTRUCTURA", pe.getStart().getLine(), pe.getStart().getCharPositionInLine()));
+                    params.add(new Parametro(pe.tipo().getText(), pe.ID().getText(), TipoParametro.ESTRUCTURA, pe.getStart().getLine(), pe.getStart().getCharPositionInLine()));
                 }
             }
         }
