@@ -1,0 +1,23 @@
+public class CerdoJefe extends CerdoMutante {
+    private boolean enfurecido;
+
+    public CerdoJefe(String nombre) {
+        this.nombre = nombre;
+        inicializarVida(120);
+        this.ataque = 16;
+        this.defensa = 4;
+        this.enfurecido = false;
+    }
+
+    // Cuarto nivel de herencia: se enfurece al bajar de la mitad de la vida
+    @Override
+    public void atacar(Personaje objetivo) {
+        if (!enfurecido && getVida() * 2 < vidaMax) {
+            enfurecido = true;
+            ataque += 6;
+            println(nombre + " se ENFURECE!");
+        }
+        println(nombre + " aplasta a " + objetivo.getNombre());
+        objetivo.recibirDanio(ataque);
+    }
+}

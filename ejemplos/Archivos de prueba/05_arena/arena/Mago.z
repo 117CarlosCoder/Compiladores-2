@@ -1,0 +1,31 @@
+public class Mago extends Personaje {
+    private int mana;
+
+    public Mago(String nombre) {
+        this.nombre = nombre;
+        inicializarVida(70);
+        this.ataque = 12;
+        this.defensa = 1;
+        this.mana = 30;
+    }
+
+    // El ataque basico recarga mana
+    @Override
+    public void atacar(Personaje objetivo) {
+        println(nombre + " lanza un rayo arcano a " + objetivo.getNombre());
+        mana += 10;
+        objetivo.recibirDanio(ataque);
+    }
+
+    @Override
+    public void habilidadEspecial(Personaje objetivo) {
+        if (mana < 30) {
+            println(nombre + " no tiene mana suficiente (" + mana + "/30)");
+            atacar(objetivo);
+            return;
+        }
+        mana -= 30;
+        println(nombre + " lanza BOLA DE FUEGO a " + objetivo.getNombre());
+        objetivo.recibirDanio(40);
+    }
+}

@@ -1,0 +1,67 @@
+public class Personaje {
+    protected String nombre;
+    private int vida;            // solo se modifica con los metodos de esta clase
+    protected int vidaMax;
+    protected int ataque;
+    protected int defensa;
+
+    public Personaje() {
+        nombre = "Sin nombre";
+        vida = 1;
+        vidaMax = 1;
+        ataque = 1;
+        defensa = 0;
+    }
+
+    // Las subclases fijan la vida inicial con este metodo
+    protected void inicializarVida(int valor) {
+        vida = valor;
+        vidaMax = valor;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public int getVida() {
+        return vida;
+    }
+
+    public boolean estaVivo() {
+        return vida > 0;
+    }
+
+    public int recibirDanio(int danio) {
+        int real = danio - defensa;
+        if (real < 1)
+            real = 1;
+        vida -= real;
+        if (vida < 0)
+            vida = 0;
+        println("  " + nombre + " recibe " + real + " de danio (vida: " + vida + "/" + vidaMax + ")");
+        if (vida == 0)
+            println("  " + nombre + " ha caido!");
+        return real;
+    }
+
+    public void curar(int cantidad) {
+        vida += cantidad;
+        if (vida > vidaMax)
+            vida = vidaMax;
+        println("  " + nombre + " se cura (vida: " + vida + "/" + vidaMax + ")");
+    }
+
+    public void atacar(Personaje objetivo) {
+        println(nombre + " ataca a " + objetivo.getNombre());
+        objetivo.recibirDanio(ataque);
+    }
+
+    public void habilidadEspecial(Personaje objetivo) {
+        println(nombre + " no tiene habilidad especial");
+        atacar(objetivo);
+    }
+
+    public void mostrar() {
+        println(nombre + " [" + vida + "/" + vidaMax + "]" + (vida > 0 ? "" : " (caido)"));
+    }
+}

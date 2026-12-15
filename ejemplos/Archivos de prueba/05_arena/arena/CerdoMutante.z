@@ -1,0 +1,32 @@
+public class CerdoMutante extends Monstruo {
+    protected int golpes;
+
+    public CerdoMutante() {
+        nombre = "Cerdo Mutante";
+        inicializarVida(60);
+        ataque = 14;
+        defensa = 2;
+        golpes = 0;
+    }
+
+    public CerdoMutante(String nombre) {
+        this.nombre = nombre;
+        inicializarVida(60);
+        this.ataque = 14;
+        this.defensa = 2;
+        this.golpes = 0;
+    }
+
+    // Cada tercer golpe es critico (danio doble)
+    @Override
+    public void atacar(Personaje objetivo) {
+        golpes++;
+        if (golpes % 3 == 0) {
+            println(nombre + " lanza un GOLPE CRITICO a " + objetivo.getNombre());
+            objetivo.recibirDanio(ataque * 2);
+        } else {
+            println(nombre + " embiste a " + objetivo.getNombre());
+            objetivo.recibirDanio(ataque);
+        }
+    }
+}

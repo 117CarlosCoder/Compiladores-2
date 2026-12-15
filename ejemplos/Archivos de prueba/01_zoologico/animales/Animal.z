@@ -1,0 +1,17 @@
+public class Animal {
+    protected String nombre;
+    protected String especie;
+
+    public Animal() {
+        nombre = "Sin nombre";
+        especie = "Animal";
+    }
+
+    public void presentarse() {
+        println("Soy " + nombre + ", especie: " + especie);
+    }
+
+    public void hacerSonido() {
+        println(nombre + " hace un sonido generico");
+    }
+}

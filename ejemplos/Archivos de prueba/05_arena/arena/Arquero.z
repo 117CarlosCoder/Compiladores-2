@@ -1,0 +1,19 @@
+public class Arquero extends Personaje {
+    public Arquero(String nombre) {
+        this.nombre = nombre;
+        inicializarVida(80);
+        this.ataque = 15;
+        this.defensa = 3;
+    }
+
+    // Tres flechas; se detiene si el objetivo cae antes
+    @Override
+    public void habilidadEspecial(Personaje objetivo) {
+        println(nombre + " dispara LLUVIA DE FLECHAS a " + objetivo.getNombre());
+        for (int i = 0; i < 3; i++) {
+            if (!objetivo.estaVivo())
+                break;
+            objetivo.recibirDanio(ataque - 5);
+        }
+    }
+}

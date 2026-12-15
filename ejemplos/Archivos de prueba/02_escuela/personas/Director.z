@@ -1,0 +1,23 @@
+public class Director extends Profesor {
+    public Director() {
+        rol = "Director";
+    }
+
+    public Director(String nombre, int edad, String area) {
+        setNombre(nombre);
+        setEdad(edad);
+        setCurso(area);
+        rol = "Director";
+    }
+
+    @Override
+    public void presentarse() {
+        println("Soy el director " + getNombre() + " y superviso: " + getCurso());
+    }
+
+    @Override
+    public void saludar(Persona otra) {
+        println("El director " + getNombre() + " saluda formalmente a " + otra.getNombre());
+        otra.recibirSaludo(this);
+    }
+}

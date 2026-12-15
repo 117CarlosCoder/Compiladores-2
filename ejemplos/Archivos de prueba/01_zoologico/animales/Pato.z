@@ -1,0 +1,11 @@
+public class Pato extends Animal {
+    public Pato(String nombre) {
+        this.nombre = nombre;
+        this.especie = "Pato";
+    }
+
+    @Override
+    public void hacerSonido() {
+        println(nombre + " dice: Cuac cuac");
+    }
+}

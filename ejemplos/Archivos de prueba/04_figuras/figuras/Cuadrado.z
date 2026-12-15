@@ -1,0 +1,14 @@
+public class Cuadrado extends Rectangulo {
+    public Cuadrado(double lado) {
+        this.ancho = lado;
+        this.alto = lado;
+        this.nombre = "Cuadrado";
+    }
+
+    // Tercer nivel de herencia: sobreescribe describir()
+    @Override
+    public void describir() {
+        println("[lados iguales de " + ancho + "]");
+        println(nombre + " | area: " + area() + " | perimetro: " + perimetro());
+    }
+}

@@ -1,0 +1,110 @@
+public class Batalla {
+    Personaje[] heroes;
+    Personaje[] enemigos;
+    int numHeroes;
+    int numEnemigos;
+    boolean rendicion;
+
+    public Batalla() {
+        heroes = new Personaje[3];
+        enemigos = new Personaje[3];
+        numHeroes = 0;
+        numEnemigos = 0;
+        rendicion = false;
+    }
+
+    public boolean agregarHeroe(Personaje p) {
+        if (numHeroes >= 3)
+            return false;
+        heroes[numHeroes] = p;
+        numHeroes++;
+        return true;
+    }
+
+    public boolean agregarEnemigo(Personaje p) {
+        if (numEnemigos >= 3)
+            return false;
+        enemigos[numEnemigos] = p;
+        numEnemigos++;
+        return true;
+    }
+
+    public Personaje obtenerHeroe(int i) {
+        if (i < 0 || i >= numHeroes)
+            return null;
+        return heroes[i];
+    }
+
+    // Devuelve null si el indice es invalido o el enemigo ya cayo
+    public Personaje obtenerEnemigo(int i) {
+        if (i < 0 || i >= numEnemigos)
+            return null;
+        if (!enemigos[i].estaVivo())
+            return null;
+        return enemigos[i];
+    }
+
+    public int heroesVivos() {
+        int c = 0;
+        for (int i = 0; i < numHeroes; i++) {
+            if (heroes[i].estaVivo())
+                c++;
+        }
+        return c;
+    }
+
+    public int enemigosVivos() {
+        int c = 0;
+        for (int i = 0; i < numEnemigos; i++) {
+            if (enemigos[i].estaVivo())
+                c++;
+        }
+        return c;
+    }
+
+    public int derrotados() {
+        return numEnemigos - enemigosVivos();
+    }
+
+    public Personaje primerHeroeVivo() {
+        for (int i = 0; i < numHeroes; i++) {
+            if (heroes[i].estaVivo())
+                return heroes[i];
+        }
+        return null;
+    }
+
+    public void rendirse() {
+        rendicion = true;
+        println("Los heroes se rinden...");
+    }
+
+    public boolean terminada() {
+        return rendicion || heroesVivos() == 0 || enemigosVivos() == 0;
+    }
+
+    // Cada enemigo vivo ataca al primer heroe vivo (polimorfismo en atacar)
+    public void turnoEnemigos() {
+        for (int i = 0; i < numEnemigos; i++) {
+            if (!enemigos[i].estaVivo())
+                continue;
+            Personaje objetivo = primerHeroeVivo();
+            if (objetivo == null)
+                break;
+            enemigos[i].atacar(objetivo);
+        }
+    }
+
+    public void mostrarEstado() {
+        println("Heroes:");
+        for (int i = 0; i < numHeroes; i++) {
+            print("  " + i + ". ");
+            heroes[i].mostrar();
+        }
+        println("Enemigos:");
+        for (int i = 0; i < numEnemigos; i++) {
+            print("  " + i + ". ");
+            enemigos[i].mostrar();
+        }
+    }
+}

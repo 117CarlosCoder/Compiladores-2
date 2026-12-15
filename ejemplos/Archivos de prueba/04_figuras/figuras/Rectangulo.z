@@ -1,0 +1,26 @@
+public class Rectangulo extends Figura {
+    protected double ancho;
+    protected double alto;
+
+    public Rectangulo() {
+        ancho = 1.0;
+        alto = 1.0;
+        nombre = "Rectangulo";
+    }
+
+    public Rectangulo(double ancho, double alto) {
+        this.ancho = ancho;
+        this.alto = alto;
+        this.nombre = "Rectangulo";
+    }
+
+    @Override
+    public double area() {
+        return ancho * alto;
+    }
+
+    @Override
+    public double perimetro() {
+        return 2 * (ancho + alto);
+    }
+}

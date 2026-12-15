@@ -1,0 +1,61 @@
+public class Persona {
+    private String nombre;     // solo visible dentro de Persona
+    private int edad;
+    protected String rol;      // visible en subclases
+    int visitas;               // default (package-private)
+
+    public Persona() {
+        nombre = "Anonimo";
+        edad = 0;
+        rol = "Persona";
+        visitas = 0;
+    }
+
+    public Persona(String nombreParametro, int edadParametro) {
+        nombre = nombreParametro;
+        edad = edadParametro;
+        rol = "Persona";
+        visitas = 0;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public int getEdad() {
+        return edad;
+    }
+
+    public void setNombre(String nuevoNombre) {
+        nombre = nuevoNombre;
+    }
+
+    // Valida el valor: las edades negativas se ignoran
+    public void setEdad(int nuevaEdad) {
+        if (nuevaEdad >= 0)
+            edad = nuevaEdad;
+    }
+
+    public int getVisitas() {
+        return visitas;
+    }
+
+    public boolean esMayor() {
+        return edad >= 18;
+    }
+
+    public void presentarse() {
+        println("Hola, soy " + nombre + " (" + rol + ") y tengo " + edad + " anios");
+    }
+
+    // Interaccion entre objetos: se pasa "this" a la otra persona
+    public void saludar(Persona otra) {
+        println(nombre + " saluda a " + otra.getNombre());
+        otra.recibirSaludo(this);
+    }
+
+    public void recibirSaludo(Persona quien) {
+        visitas++;
+        println(nombre + " responde: Hola " + quien.getNombre());
+    }
+}

@@ -1,0 +1,14 @@
+public class Monstruo extends Personaje {
+    public Monstruo() {
+        nombre = "Monstruo";
+        inicializarVida(30);
+        ataque = 8;
+        defensa = 0;
+    }
+
+    @Override
+    public void habilidadEspecial(Personaje objetivo) {
+        println(nombre + " ruge amenazadoramente");
+        atacar(objetivo);
+    }
+}

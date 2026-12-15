@@ -1,0 +1,14 @@
+public class Guerrero extends Personaje {
+    public Guerrero(String nombre) {
+        this.nombre = nombre;
+        inicializarVida(100);
+        this.ataque = 18;
+        this.defensa = 5;
+    }
+
+    @Override
+    public void habilidadEspecial(Personaje objetivo) {
+        println(nombre + " ejecuta GOLPE DEVASTADOR sobre " + objetivo.getNombre());
+        objetivo.recibirDanio(ataque * 2);
+    }
+}

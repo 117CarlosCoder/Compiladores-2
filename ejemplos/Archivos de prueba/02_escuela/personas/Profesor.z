@@ -1,0 +1,34 @@
+public class Profesor extends Persona {
+    private String curso;
+
+    public Profesor() {
+        curso = "Sin asignar";
+        rol = "Profesor";
+    }
+
+    public Profesor(String nombre, int edad, String curso) {
+        setNombre(nombre);
+        setEdad(edad);
+        this.curso = curso;
+        rol = "Profesor";
+    }
+
+    public String getCurso() {
+        return curso;
+    }
+
+    public void setCurso(String nuevoCurso) {
+        curso = nuevoCurso;
+    }
+
+    // Interaccion: el profesor modifica el estado de un estudiante
+    public void evaluar(Estudiante e, int nota) {
+        println(getNombre() + " evalua a " + e.getNombre() + " con " + nota);
+        e.agregarNota(nota);
+    }
+
+    @Override
+    public void presentarse() {
+        println("Soy el profesor " + getNombre() + ", imparto " + curso);
+    }
+}

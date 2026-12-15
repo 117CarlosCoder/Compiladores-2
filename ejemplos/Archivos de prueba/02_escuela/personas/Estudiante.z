@@ -1,0 +1,48 @@
+public class Estudiante extends Persona {
+    private String carnet;
+    private int[] notas;
+    private int cantidad;
+
+    public Estudiante() {
+        carnet = "000000";
+        notas = new int[5];
+        cantidad = 0;
+        rol = "Estudiante";
+    }
+
+    public Estudiante(String nombre, int edad, String carnet) {
+        setNombre(nombre);
+        setEdad(edad);
+        this.carnet = carnet;
+        this.notas = new int[5];
+        this.cantidad = 0;
+        rol = "Estudiante";
+    }
+
+    public void agregarNota(int nota) {
+        if (cantidad < 5) {
+            notas[cantidad] = nota;
+            cantidad++;
+        } else {
+            println("No caben mas notas");
+        }
+    }
+
+    public double promedio() {
+        if (cantidad == 0)
+            return 0.0;
+        double suma = 0.0;
+        for (int i = 0; i < cantidad; i++)
+            suma += notas[i];
+        return suma / cantidad;
+    }
+
+    public boolean aprobado() {
+        return promedio() >= 61.0;
+    }
+
+    @Override
+    public void presentarse() {
+        println("Soy estudiante " + getNombre() + " (carnet " + carnet + "), promedio: " + promedio());
+    }
+}
