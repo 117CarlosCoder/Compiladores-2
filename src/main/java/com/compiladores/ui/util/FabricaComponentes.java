@@ -6,6 +6,7 @@ import org.kordamp.ikonli.feather.Feather;
 import org.kordamp.ikonli.swing.FontIcon;
 
 import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 
 public final class FabricaComponentes {
@@ -25,8 +26,19 @@ public final class FabricaComponentes {
         return crearBoton(texto, icono, Color.WHITE, "primario", true, accion);
     }
 
+    public static JButton botonDestructivo(String texto, Feather icono, Runnable accion) {
+        return crearBoton(texto, icono, TemaUi.ROJO_DESTRUCTIVO, "destructivo", false, accion);
+    }
+
     public static JButton botonSecundario(String texto, Feather icono, Runnable accion) {
         return crearBoton(texto, icono, TemaUi.colorTextoSecundario(), "secundario", false, accion);
+    }
+
+    public static JButton botonIcono(String tooltip, Feather icono, Runnable accion) {
+        JButton btn = crearBoton("", icono, TemaUi.colorTextoSecundario(), "secundario", false, accion);
+        btn.setToolTipText(tooltip);
+        btn.setMargin(new Insets(4, 6, 4, 6));
+        return btn;
     }
 
     private static JButton crearBoton(String texto, Feather icono, Color colorIcono, String claseEstilo, boolean negrita, Runnable accion) {
@@ -62,6 +74,25 @@ public final class FabricaComponentes {
         lbl.setEnabled(false);
         p.add(lbl, BorderLayout.CENTER);
         return p;
+    }
+
+    public static DefaultTableModel modeloTablaSoloLectura(String[] columnas) {
+        return new DefaultTableModel(columnas, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+    }
+
+    public static JTable tabla(DefaultTableModel modelo) {
+        JTable tabla = new JTable(modelo);
+        tabla.setFont(TemaUi.FUENTE_UI);
+        tabla.getTableHeader().setFont(TemaUi.FUENTE_UI_BOLD);
+        tabla.setRowHeight(24);
+        tabla.setShowHorizontalLines(true);
+        tabla.setFillsViewportHeight(true);
+        return tabla;
     }
 
     public static JSplitPane divisor(int orientacion, Component primero, Component segundo, int ubicacion, double peso) {
