@@ -1,0 +1,357 @@
+@startuml
+!pragma layout smetana
+top to bottom direction
+
+skinparam defaultFontName "Segoe UI"
+skinparam fontSize 10
+skinparam roundCorner 6
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+skinparam package {
+    BackgroundColor #F8F9FA
+    BorderColor #6C757D
+}
+
+package "CAPA 1 · Interfaz gráfica (Swing + FlatLaf)" #E8F4FD {
+
+    class VentanaPrincipal <<JFrame>> {
+        - archivoActual : File
+        - verificador : VerificadorLenguaje
+        + verificarCodigo() : void
+        - cargarArchivo(File) : void
+        - guardarArchivo() : void
+        - abrirCarpetaDialogo() : void
+    }
+
+    package "ui.barra" #E3F2FD {
+        class BarraSuperior <<JToolBar>> {
+            - selectorLenguaje : JComboBox<Lenguaje>
+            - selectorTema : JComboBox<String>
+            + getLenguajeSeleccionado() : Lenguaje
+            + seleccionarLenguajePorExtension(String) : void
+        }
+        class BarraEstado <<JPanel>> {
+            + setEstado(String, Color) : void
+            + setPosicionCursor(int, int) : void
+        }
+    }
+
+    package "ui.explorador" #E3F2FD {
+        class PanelExplorador <<JPanel>> {
+            - arbol : JTree
+            - carpetaRaiz : File
+            + cargarCarpeta(File) : void
+            + recargar() : void
+            + getArchivoSeleccionado() : File
+        }
+        class MenuContextualExplorador <<JPopupMenu>>
+        class RendererArchivo <<TreeCellRenderer>>
+    }
+
+    package "ui.editor" #E3F2FD {
+        class PanelEditor <<JPanel>> {
+            - areaCodigo : JTextArea
+            - undoManager : UndoManager
+            + getCodigo() : String
+            + setCodigo(String) : void
+            + setNombreArchivo(String) : void
+        }
+        class NumeroLinea <<JTextArea>>
+        class BarraBusqueda <<JPanel>> {
+            + abrir() : void
+            + cerrar() : void
+        }
+        class AtajosEditor <<utility>>
+    }
+
+    package "ui.consola" #E3F2FD {
+        class PanelInferior <<JPanel>> {
+            - pestanas : JTabbedPane
+            + mostrarConsola(String) : void
+            + mostrarErrores(List<ErrorCompilacion>) : void
+            + mostrarSimbolos(List<Simbolo>) : void
+            + limpiar() : void
+        }
+        class PanelConsola <<JPanel>>
+        class PanelTablaSimbolos <<JPanel>>
+        class PanelTablaTipos <<JPanel>>
+        class PanelErrores <<JPanel>>
+        class PanelCodigoC3D <<JPanel>> {
+            <<placeholder de la siguiente fase>>
+        }
+        class PanelAssembler <<JPanel>> {
+            <<placeholder de la siguiente fase>>
+        }
+        class PanelAstVisual <<JPanel>> {
+            <<placeholder de la siguiente fase>>
+        }
+    }
+
+    package "ui.dialogos" #E3F2FD {
+        class DialogoNuevoProyecto <<JDialog>>
+        class DialogoReportes <<utility>>
+        class DialogosArchivo <<utility>>
+    }
+
+    package "ui.tema" #E3F2FD {
+        class TemaUi <<utility>> {
+            + aplicarTema() : void
+            + cambiarTema(String) : void
+            + nombresTemas() : String[]
+        }
+    }
+
+    package "ui.util" #E3F2FD {
+        class FabricaComponentes <<utility>>
+        class AtajosUi <<utility>>
+    }
+}
+
+package "CAPA 2 · Servicio de verificación" #FFF8E1 {
+
+    class VerificadorLenguaje {
+        - cargador : CargadorProyecto
+        + verificar(String, Lenguaje, String, File, File) : ResultadoVerificacion
+    }
+
+    class CargadorProyecto {
+        - totalTokens : int
+        + cargar(String, Lenguaje, String, File, File, List<ErrorCompilacion>) : ResultadoCarga
+        - cargarImports(...) : Map<String, Programa>
+        - parsearArchivo(...) : Programa
+        - crearTokenStream(...) : CommonTokenStream
+        - crearCapturador(...) : BaseErrorListener
+    }
+
+    class Lenguaje <<enumeration>> {
+        PIG_LATIN
+        ZETARIANO
+        Y
+        + desdeExtension(String) : Lenguaje
+    }
+
+    class ErrorCompilacion <<record>> {
+        + tipo : String
+        + archivo : String
+        + linea : int
+        + columna : int
+        + descripcion : String
+    }
+
+    class ResultadoVerificacion <<record>> {
+        + exito : boolean
+        + salidaConsola : String
+        + errores : List<ErrorCompilacion>
+        + simbolos : List<Simbolo>
+        + resumenEstado : String
+    }
+}
+
+package "CAPA 3 · Front-end ANTLR4 (generado en build)" #EDE7F6 {
+    class piglatinLexer <<generado>>
+    class piglatinParser <<generado>>
+    class piglatinBaseVisitor <<generado>>
+    class zetarianoLexer <<generado>>
+    class zetarianoParser <<generado>>
+    class zetarianoBaseVisitor <<generado>>
+    class yLexer <<generado>>
+    class yParser <<generado>>
+    class yBaseVisitor <<generado>>
+}
+
+package "CAPA 4 · Visitantes del AST" #F3E5F5 {
+    class ConstructorAstPigLatin {
+        + visitPrograma(...) : NodoAST
+        + visitExprAditiva(...) : NodoAST
+        + visitAccesoEncadenado(...) : NodoAST
+    }
+    class ConstructorAstY {
+        + visitPrograma(...) : NodoAST
+        + visitDeclaracionEstructura(...) : NodoAST
+        + visitDeclaracionFuncion(...) : NodoAST
+    }
+    class ConstructorAstZetariano {
+        + visitPrograma(...) : NodoAST
+        + visitDeclaracionClase(...) : NodoAST
+        + visitMetodo(...) : NodoAST
+    }
+}
+
+package "CAPA 5 · Árbol de Sintaxis Abstracta (AST)" #E8F5E9 {
+    abstract class NodoAST {
+        - linea : int
+        - columna : int
+    }
+    abstract class Expresion
+    abstract class Instruccion
+    class ProyectoAST {
+        - archivoPrincipal : String
+        - principal : Programa
+        - modulos : Map<String, Programa>
+    }
+    class Programa {
+        - lenguaje : String
+        - imports : List<String>
+        - globales : List<Instruccion>
+        - ambito : List<Instruccion>
+    }
+}
+
+package "CAPA 6 · Semántico y tabla de símbolos" #E0F2F1 {
+    class ConstructorTablaSimbolos {
+        + construir(ProyectoAST) : TablaSimbolos
+        + construir(Programa, String) : TablaSimbolos
+        - registrar(Instruccion, CategoriaSimbolo) : void
+        - registrarClase(DeclaracionClase) : void
+        - registrarFuncion(Funcion, CategoriaSimbolo) : void
+    }
+    class FabricaSimbolos <<utility>> {
+        + variable(...) : Simbolo
+        + arreglo(...) : Simbolo
+        + clase(...) : Simbolo
+        + funcion(...) : Simbolo
+        + parametro(...) : Simbolo
+    }
+    class TablaSimbolos {
+        - ambitoGlobal : Ambito
+        - ambitoActual : Ambito
+        - historial : List<Simbolo>
+        + entrarAmbito(String) : void
+        + entrarAmbitoNumerado(String) : void
+        + salirAmbito() : void
+        + guardarEnAmbitoActual(Simbolo) : boolean
+        + getHistorial() : List<Simbolo>
+    }
+    class Ambito {
+        - nombre : String
+        - padre : Ambito
+        - simbolos : Map<String, Simbolo>
+        + guardarEnMapaSimbolos(Simbolo) : boolean
+    }
+    class Simbolo {
+        - nombre : String
+        - categoria : CategoriaSimbolo
+        - tipo : Tipo
+        - visibilidad : String
+        - tipoParametro : TipoParametro
+        - tiposParametros : List<Tipo>
+        - ambito : String
+        - archivo : String
+        - linea : int
+        - columna : int
+        - posicion : int
+        + getIdentificador() : String
+    }
+    enum CategoriaSimbolo {
+        VARIABLE
+        ARREGLO
+        PARAMETRO
+        FUNCION
+        ESTRUCTURA
+        CAMPO
+        CLASE
+        ATRIBUTO
+        CONSTRUCTOR
+        METODO
+    }
+    class Tipo {
+        - base : TipoBase
+        - nombreTipo : String
+        - dimensiones : int
+        + desdeTexto(String) : Tipo
+        + desdeTexto(String, int) : Tipo
+        + clase(String) : Tipo
+        + estructura(String) : Tipo
+    }
+    enum TipoBase {
+        ENTERO
+        DECIMAL
+        CARACTER
+        CADENA
+        BOOLEANO
+        VACIO
+        NULO
+        ESTRUCTURA
+        CLASE
+    }
+}
+
+package "Librerías externas (pom.xml)" #ECEFF1 {
+    class "ANTLR4 Runtime 4.13.2" as ANTLRRT
+    class "FlatLaf 3.7.2" as FLATLAF
+    class "Ikonli 12.3.1" as IKONLI
+    class "Lombok 1.18.48" as LOMBOK
+    class "graphviz-java 0.18.1" as GRAPHVIZ
+    class "JUnit 6.1.3 (BOM)" as JUNIT
+    class "PlantUML (documentación)" as PLANTUML
+}
+
+VentanaPrincipal *-- BarraSuperior
+VentanaPrincipal *-- BarraEstado
+VentanaPrincipal *-- PanelExplorador
+VentanaPrincipal *-- PanelEditor
+VentanaPrincipal *-- PanelInferior
+VentanaPrincipal --> VerificadorLenguaje : delega la verificación
+
+PanelExplorador *-- MenuContextualExplorador
+PanelExplorador ..> RendererArchivo : usa
+PanelEditor *-- NumeroLinea
+PanelEditor *-- BarraBusqueda
+PanelEditor ..> AtajosEditor : instala atajos
+PanelInferior *-- PanelConsola
+PanelInferior *-- PanelTablaSimbolos
+PanelInferior *-- PanelTablaTipos
+PanelInferior *-- PanelErrores
+PanelInferior *-- PanelCodigoC3D
+PanelInferior *-- PanelAssembler
+PanelInferior *-- PanelAstVisual
+BarraSuperior ..> Lenguaje : selecciona
+
+VerificadorLenguaje --> CargadorProyecto : usa
+VerificadorLenguaje ..> ResultadoVerificacion : produce
+VerificadorLenguaje --> ConstructorTablaSimbolos : construye símbolos
+CargadorProyecto ..> ErrorCompilacion : reporta
+CargadorProyecto --> Lenguaje : resuelve por extensión
+CargadorProyecto --> YIndentTokenSource : usa en .y
+CargadorProyecto --> ConstructorAstPigLatin
+CargadorProyecto --> ConstructorAstY
+CargadorProyecto --> ConstructorAstZetariano
+CargadorProyecto ..> ProyectoAST : produce
+
+ConstructorAstPigLatin --|> piglatinBaseVisitor
+ConstructorAstY --|> yBaseVisitor
+ConstructorAstZetariano --|> zetarianoBaseVisitor
+ConstructorAstPigLatin ..> NodoAST : construye
+ConstructorAstY ..> NodoAST : construye
+ConstructorAstZetariano ..> NodoAST : construye
+
+Expresion --|> NodoAST
+Instruccion --|> NodoAST
+ProyectoAST --|> NodoAST
+Programa --|> Instruccion
+
+ConstructorTablaSimbolos --> TablaSimbolos : llena
+ConstructorTablaSimbolos ..> FabricaSimbolos : usa
+ConstructorTablaSimbolos ..> CategoriaSimbolo : clasifica
+TablaSimbolos *-- Ambito
+Ambito o-- Simbolo
+Simbolo --> Tipo
+Simbolo --> CategoriaSimbolo
+Tipo --> TipoBase
+
+ResultadoVerificacion o-- ErrorCompilacion
+ResultadoVerificacion o-- Simbolo
+
+piglatinParser ..> ANTLRRT : depende
+zetarianoParser ..> ANTLRRT
+yParser ..> ANTLRRT
+YIndentTokenSource ..> yLexer : envuelve
+YIndentTokenSource ..> yParser : emite INDENT/DEDENT
+
+VentanaPrincipal ..> FLATLAF
+VentanaPrincipal ..> IKONLI
+TemaUi ..> FLATLAF
+LOMBOK ..> NodoAST : anotaciones @Getter
+
+@enduml
