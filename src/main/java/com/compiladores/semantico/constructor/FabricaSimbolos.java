@@ -50,6 +50,11 @@ public final class FabricaSimbolos {
                 ambito, archivo, p.getLinea(), p.getColumna());
     }
 
+    public static Simbolo retorno(Funcion fn, Tipo tipoRetorno, String ambito, String archivo) {
+        return new Simbolo("return", CategoriaSimbolo.RETORNO, tipoRetorno, null,
+                ambito, archivo, fn.getLinea(), fn.getColumna());
+    }
+
     public static List<Tipo> extraerTipos(List<Parametro> parametros) {
         List<Tipo> tipos = new ArrayList<>();
         for (Parametro p : parametros) {

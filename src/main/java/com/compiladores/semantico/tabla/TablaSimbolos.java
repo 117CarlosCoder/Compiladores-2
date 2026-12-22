@@ -2,6 +2,7 @@ package com.compiladores.semantico.tabla;
 
 import com.compiladores.ast.NodoAST;
 import com.compiladores.semantico.tipos.JerarquiaTipos;
+import com.compiladores.semantico.tipos.TablaTipos;
 import lombok.Getter;
 
 import java.util.ArrayList;
@@ -21,6 +22,9 @@ public class TablaSimbolos {
 
     @Getter
     private final JerarquiaTipos jerarquiaTipos = new JerarquiaTipos();
+
+    @Getter
+    private final TablaTipos tablaTipos = new TablaTipos();
 
     private final Map<String, Integer> contadoresAmbitos = new HashMap<>();
     private final Map<NodoAST, Ambito>  ambitosPorNodo = new IdentityHashMap<>();

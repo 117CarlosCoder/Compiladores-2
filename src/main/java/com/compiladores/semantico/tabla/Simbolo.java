@@ -23,7 +23,19 @@ public class Simbolo {
     private final int columna;
 
     @Setter
+    private int id = -1;
+
+    @Setter
+    private int tipoId = -1;
+
+    @Setter
+    private List<Integer> idsTiposParametros = Collections.emptyList();
+
+    @Setter
     private int posicion = -1;
+
+    @Setter
+    private int tamanio = 1;
 
     // Variables, arreglos, atributos, campos, clases y estructuras
     public Simbolo(String nombre, CategoriaSimbolo categoria, Tipo tipo, String visibilidad, String ambito, String archivo, int linea, int columna) {

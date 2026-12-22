@@ -10,5 +10,6 @@ public enum CategoriaSimbolo {
     CLASE,
     ATRIBUTO,
     CONSTRUCTOR,
-    METODO
+    METODO,
+    RETORNO
 }

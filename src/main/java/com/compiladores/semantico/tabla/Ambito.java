@@ -24,9 +24,19 @@ public class Ambito {
     }
 
     public void recolectarSimbolos(List<Simbolo> destino) {
-        destino.addAll(simbolos.values());
+        Simbolo retorno = null;
+        for (Simbolo s : simbolos.values()) {
+            if (s.getCategoria() == CategoriaSimbolo.RETORNO) {
+                retorno = s;
+            } else {
+                destino.add(s);
+            }
+        }
         for (Ambito hijo : hijos) {
             hijo.recolectarSimbolos(destino);
+        }
+        if (retorno != null) {
+            destino.add(retorno);
         }
     }
 
