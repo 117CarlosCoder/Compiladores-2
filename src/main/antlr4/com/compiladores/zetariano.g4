@@ -108,7 +108,7 @@ llamadaSuper: SUPER PAR_IZQ argumentos? PAR_DER PUNTO_Y_COMA;
 
 accesoEncadenado: (ID | SUPER) operacionAcceso*;
 
-operacionAcceso: PUNTO ID                              # AccesoMiembro
+operacionAcceso: PUNTO ID                              # AccesoAtributo
                 | CORCHETE_IZQ expresion CORCHETE_DER  # AccesoIndice
                 | PAR_IZQ argumentos? PAR_DER          # AccesoLlamada;
 

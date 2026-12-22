@@ -85,7 +85,7 @@ controlCiclo: ROMPER PUNTO_Y_COMA?              # ControlRomper
 
 accesoEncadenado: ID operacionAcceso*;
 
-operacionAcceso:PUNTO ID                              # AccesoMiembro
+operacionAcceso:PUNTO ID                              # AccesoAtributo
                 | CORCHETE_IZQ expresion CORCHETE_DER # AccesoIndice
                 | PAR_IZQ argumentos? PAR_DER         # AccesoLlamada;
 

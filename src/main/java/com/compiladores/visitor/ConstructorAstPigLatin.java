@@ -305,8 +305,8 @@ public class ConstructorAstPigLatin extends piglatinBaseVisitor<NodoAST> {
 
         for (piglatinParser.OperacionAccesoContext op : ctx.operacionAcceso()) {
             Token t = op.getStart();
-            if (op instanceof piglatinParser.AccesoMiembroContext miembro) {
-                actual = new AccesoMiembro(actual, miembro.ID().getText(), t.getLine(), t.getCharPositionInLine());
+            if (op instanceof piglatinParser.AccesoAtributoContext atributo) {
+                actual = new AccesoAtributo(actual, atributo.ID().getText(), t.getLine(), t.getCharPositionInLine());
             } else if (op instanceof piglatinParser.AccesoIndiceContext indice) {
                 Expresion exprIndice = (Expresion) visit(indice.expresion());
                 actual = new AccesoIndice(actual, exprIndice, t.getLine(), t.getCharPositionInLine());

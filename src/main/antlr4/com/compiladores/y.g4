@@ -107,7 +107,7 @@ retorno: RETORNAR expresion? PUNTO_Y_COMA? NUEVA_LINEA;
 
 acceso: ID operacionAcceso*;
 
-operacionAcceso: PUNTO ID                              # AccesoMiembro
+operacionAcceso: PUNTO ID                              # AccesoAtributo
                | CORCHETE_IZQ expresion CORCHETE_DER   # AccesoIndice
                | PAR_IZQ argumentos? PAR_DER           # AccesoLlamada
                ;

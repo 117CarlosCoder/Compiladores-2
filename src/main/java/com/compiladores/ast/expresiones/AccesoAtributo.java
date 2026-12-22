@@ -4,15 +4,15 @@ import com.compiladores.ast.Expresion;
 import lombok.Getter;
 
 @Getter
-public class AccesoMiembro extends Expresion {
+public class AccesoAtributo extends Expresion {
 
     private final Expresion objeto;
-    private final String miembro;
+    private final String atributo;
 
-    public AccesoMiembro(Expresion objeto, String miembro, int linea, int columna) {
+    public AccesoAtributo(Expresion objeto, String atributo, int linea, int columna) {
         super(linea, columna);
         this.objeto = objeto;
-        this.miembro = miembro;
+        this.atributo = atributo;
     }
 
 }

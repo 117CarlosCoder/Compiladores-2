@@ -266,8 +266,8 @@ public class ConstructorAstY extends yBaseVisitor<NodoAST> {
 
         for (yParser.OperacionAccesoContext op : ctx.operacionAcceso()) {
             Token t = op.getStart();
-            if (op instanceof yParser.AccesoMiembroContext miembro) {
-                actual = new AccesoMiembro(actual, miembro.ID().getText(), t.getLine(), t.getCharPositionInLine());
+            if (op instanceof yParser.AccesoAtributoContext atributo) {
+                actual = new AccesoAtributo(actual, atributo.ID().getText(), t.getLine(), t.getCharPositionInLine());
             } else if (op instanceof yParser.AccesoIndiceContext indice) {
                 actual = new AccesoIndice(actual, (Expresion) visit(indice.expresion()), t.getLine(), t.getCharPositionInLine());
             } else if (op instanceof yParser.AccesoLlamadaContext llamada) {

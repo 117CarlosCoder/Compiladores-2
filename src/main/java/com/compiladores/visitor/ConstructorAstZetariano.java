@@ -56,7 +56,7 @@ public class ConstructorAstZetariano extends zetarianoBaseVisitor<NodoAST> {
 
     @Override
     public NodoAST visitDeclaracionAtributo(zetarianoParser.DeclaracionAtributoContext ctx) {
-        String visibilidad = ctx.modificador() != null ? ctx.modificador().getText() : "public";
+        String visibilidad = ctx.modificador() != null ? ctx.modificador().getText() : "default";
         int dims = ctx.CORCHETE_IZQ().size();
         String tipo = ctx.tipo().getText() + "[]".repeat(dims);
         String nombre = ctx.ID().getText();
@@ -79,7 +79,7 @@ public class ConstructorAstZetariano extends zetarianoBaseVisitor<NodoAST> {
     @Override
     public NodoAST visitMetodo(zetarianoParser.MetodoContext ctx) {
         boolean esOverride = !ctx.ARROBA_OVERRIDE().isEmpty();
-        String visibilidad = ctx.modificador() != null ? ctx.modificador().getText() : "public";
+        String visibilidad = ctx.modificador() != null ? ctx.modificador().getText() : "default";
         String tipoRetorno = ctx.tipoRetorno().getText();
         String nombre = ctx.ID().getText();
         List<Parametro> params = extraerParametros(ctx.parametros());
@@ -259,8 +259,8 @@ public class ConstructorAstZetariano extends zetarianoBaseVisitor<NodoAST> {
 
         for (zetarianoParser.OperacionAccesoContext op : ctx.operacionAcceso()) {
             Token t = op.getStart();
-            if (op instanceof zetarianoParser.AccesoMiembroContext miembro) {
-                actual = new AccesoMiembro(actual, miembro.ID().getText(), t.getLine(), t.getCharPositionInLine());
+            if (op instanceof zetarianoParser.AccesoAtributoContext atributo) {
+                actual = new AccesoAtributo(actual, atributo.ID().getText(), t.getLine(), t.getCharPositionInLine());
             } else if (op instanceof zetarianoParser.AccesoIndiceContext indice) {
                 actual = new AccesoIndice(actual, (Expresion) visit(indice.expresion()), t.getLine(), t.getCharPositionInLine());
             } else if (op instanceof zetarianoParser.AccesoLlamadaContext llamada) {
