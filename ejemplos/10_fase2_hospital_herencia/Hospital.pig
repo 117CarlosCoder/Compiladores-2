@@ -1,7 +1,7 @@
-import hospital.Persona.z
-import hospital.Paciente.z
-import hospital.PacienteCritico.z
-import hospital.SalaEmergencia.z
+import hospital.Persona.z;
+import hospital.Paciente.z;
+import hospital.PacienteCritico.z;
+import hospital.SalaEmergencia.z;
 
 VARIABILES>
 esto sala : novus SalaEmergencia("Trauma Central") : SalaEmergencia;

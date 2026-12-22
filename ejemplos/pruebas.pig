@@ -1,6 +1,5 @@
 VARIABLES>
 
-esto d : Punto;
 esto a : numerus 15;
 esto b : numerus 5;
 esto suma : numerus 0;

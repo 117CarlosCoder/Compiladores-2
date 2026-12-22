@@ -1,6 +1,6 @@
-import Nodo.z
-import Pila.z
-import utils.utils.y
+import Nodo.z;
+import Pila.z;
+import utils.utils.y;
 
 VARIABILES>
 esto pila : novus Pila();

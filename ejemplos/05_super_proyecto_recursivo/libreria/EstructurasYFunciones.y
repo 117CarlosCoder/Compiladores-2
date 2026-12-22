@@ -1,4 +1,4 @@
-% estructuras
+%estructuras
 estructura NodoRecursivo:
     entero id
     entero valor
@@ -9,7 +9,7 @@ estructura Estadistica:
     entero minimo
     flotante promedio
 
-% funciones
+%funciones
 factorial(entero n) -> entero:
     si (n <= 1) entonces
         retornar 1
