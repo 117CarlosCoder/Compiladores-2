@@ -1,6 +1,7 @@
 package com.compiladores.ui.explorador;
 
 import com.compiladores.ui.util.FabricaComponentes;
+import lombok.Getter;
 import org.kordamp.ikonli.feather.Feather;
 
 import javax.swing.*;
@@ -19,6 +20,7 @@ public class PanelExplorador extends JPanel {
 
     private final DefaultTreeModel modelo;
     private final JTree arbol;
+    @Getter
     private File carpetaRaiz;
 
     public PanelExplorador(Consumer<File> alSeleccionarArchivo, MenuContextualExplorador.AccionesExplorador acciones) {
@@ -90,14 +92,10 @@ public class PanelExplorador extends JPanel {
         if (carpetaRaiz != null) cargarCarpeta(carpetaRaiz);
     }
 
-    public File getCarpetaRaiz() {
-        return carpetaRaiz;
-    }
-
     public File getArchivoSeleccionado() {
         Object ultimo = arbol.getLastSelectedPathComponent();
-        if (ultimo instanceof DefaultMutableTreeNode nodo && nodo.getUserObject() instanceof NodoArchivo na) {
-            return na.archivo;
+        if (ultimo instanceof DefaultMutableTreeNode nodo && nodo.getUserObject() instanceof NodoArchivo(File archivo)) {
+            return archivo;
         }
         return null;
     }

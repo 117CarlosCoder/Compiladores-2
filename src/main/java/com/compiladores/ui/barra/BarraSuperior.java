@@ -23,7 +23,8 @@ public class BarraSuperior extends JToolBar {
             Runnable alDescargarZip,
             Runnable alVerSimbolos,
             Runnable alVerTipos,
-            Runnable alVerErrores
+            Runnable alVerErrores,
+            Runnable alVerTraza
     ) {
     }
 
@@ -70,6 +71,7 @@ public class BarraSuperior extends JToolBar {
         add(FabricaComponentes.botonSecundario("Símbolos", Feather.LIST, acciones.alVerSimbolos()));
         add(FabricaComponentes.botonSecundario("Tipos", Feather.TAG, acciones.alVerTipos()));
         add(FabricaComponentes.botonSecundario("Errores", Feather.ALERT_TRIANGLE, acciones.alVerErrores()));
+        add(FabricaComponentes.botonSecundario("Traza", Feather.TERMINAL, acciones.alVerTraza()));
 
         // Selector de temas a la derecha
         add(Box.createHorizontalGlue());
