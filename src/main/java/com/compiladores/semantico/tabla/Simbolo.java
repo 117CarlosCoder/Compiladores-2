@@ -26,26 +26,21 @@ public class Simbolo {
     private int posicion = -1;
 
     // Variables, arreglos, atributos, campos, clases y estructuras
-    public Simbolo(String nombre, CategoriaSimbolo categoria, Tipo tipo, String visibilidad,
-                   String ambito, String archivo, int linea, int columna) {
+    public Simbolo(String nombre, CategoriaSimbolo categoria, Tipo tipo, String visibilidad, String ambito, String archivo, int linea, int columna) {
         this(nombre, categoria, tipo, visibilidad, null, Collections.emptyList(), ambito, archivo, linea, columna);
     }
 
     // Parámetros
-    public Simbolo(String nombre, Tipo tipo, TipoParametro tipoParametro,
-                   String ambito, String archivo, int linea, int columna) {
+    public Simbolo(String nombre, Tipo tipo, TipoParametro tipoParametro, String ambito, String archivo, int linea, int columna) {
         this(nombre, CategoriaSimbolo.PARAMETRO, tipo, null, tipoParametro, Collections.emptyList(), ambito, archivo, linea, columna);
     }
 
     // Funciones, métodos y constructores
-    public Simbolo(String nombre, CategoriaSimbolo categoria, Tipo tipo, String visibilidad,
-                   List<Tipo> tiposParametros, String ambito, String archivo, int linea, int columna) {
+    public Simbolo(String nombre, CategoriaSimbolo categoria, Tipo tipo, String visibilidad, List<Tipo> tiposParametros, String ambito, String archivo, int linea, int columna) {
         this(nombre, categoria, tipo, visibilidad, null, tiposParametros, ambito, archivo, linea, columna);
     }
 
-    private Simbolo(String nombre, CategoriaSimbolo categoria, Tipo tipo, String visibilidad,
-                    TipoParametro tipoParametro, List<Tipo> tiposParametros, String ambito,
-                    String archivo, int linea, int columna) {
+    private Simbolo(String nombre, CategoriaSimbolo categoria, Tipo tipo, String visibilidad, TipoParametro tipoParametro, List<Tipo> tiposParametros, String ambito, String archivo, int linea, int columna) {
         this.nombre = nombre;
         this.categoria = categoria;
         this.tipo = tipo;
@@ -59,9 +54,7 @@ public class Simbolo {
     }
 
     public String getIdentificador() {
-        boolean tieneParametros = categoria == CategoriaSimbolo.METODO
-                || categoria == CategoriaSimbolo.CONSTRUCTOR
-                || categoria == CategoriaSimbolo.FUNCION;
+        boolean tieneParametros = categoria == CategoriaSimbolo.METODO || categoria == CategoriaSimbolo.CONSTRUCTOR || categoria == CategoriaSimbolo.FUNCION;
         if (!tieneParametros) return nombre;
 
         StringBuilder sb = new StringBuilder(nombre).append("(");

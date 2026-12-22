@@ -1,10 +1,13 @@
 package com.compiladores.semantico.tabla;
 
+import com.compiladores.ast.NodoAST;
+import com.compiladores.semantico.tipos.JerarquiaTipos;
 import lombok.Getter;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -16,8 +19,21 @@ public class TablaSimbolos {
     @Getter
     private Ambito ambitoActual = ambitoGlobal;
 
-    private final List<Simbolo> historial = new ArrayList<>();
+    @Getter
+    private final JerarquiaTipos jerarquiaTipos = new JerarquiaTipos();
+
     private final Map<String, Integer> contadoresAmbitos = new HashMap<>();
+    private final Map<NodoAST, Ambito>  ambitosPorNodo = new IdentityHashMap<>();
+
+    public void asociarAmbito(NodoAST nodo, Ambito ambito) {
+        if (nodo != null && ambito != null) {
+            ambitosPorNodo.put(nodo, ambito);
+        }
+    }
+
+    public Ambito obtenerAmbito(NodoAST nodo) {
+        return ambitosPorNodo.get(nodo);
+    }
 
     public void entrarAmbito(String nombre) {
         ambitoActual = new Ambito(nombre, ambitoActual);
@@ -41,12 +57,20 @@ public class TablaSimbolos {
     }
 
     public boolean guardarEnAmbitoActual(Simbolo simbolo) {
-        boolean agregado = ambitoActual.guardarEnMapaSimbolos(simbolo);
-        if (agregado) historial.add(simbolo);
-        return agregado;
+        return ambitoActual.guardarEnMapaSimbolos(simbolo);
     }
 
-    public List<Simbolo> getHistorial() {
-        return Collections.unmodifiableList(historial);
+    public Map<String, Integer> getContadoresAmbitos() {
+        return Collections.unmodifiableMap(contadoresAmbitos);
+    }
+
+    public Map<NodoAST, Ambito> getAmbitosPorNodo() {
+        return Collections.unmodifiableMap(ambitosPorNodo);
+    }
+
+    public List<Simbolo> obtenerTodosLosSimbolos() {
+        List<Simbolo> todos = new ArrayList<>();
+        ambitoGlobal.recolectarSimbolos(todos);
+        return Collections.unmodifiableList(todos);
     }
 }

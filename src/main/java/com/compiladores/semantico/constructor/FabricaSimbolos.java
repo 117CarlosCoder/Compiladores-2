@@ -50,7 +50,7 @@ public final class FabricaSimbolos {
                 ambito, archivo, p.getLinea(), p.getColumna());
     }
 
-    private static List<Tipo> extraerTipos(List<Parametro> parametros) {
+    public static List<Tipo> extraerTipos(List<Parametro> parametros) {
         List<Tipo> tipos = new ArrayList<>();
         for (Parametro p : parametros) {
             tipos.add(tipoDeParametro(p));
@@ -58,8 +58,11 @@ public final class FabricaSimbolos {
         return tipos;
     }
 
-    private static Tipo tipoDeParametro(Parametro p) {
-        int dims = (p.getTipoParametro() == TipoParametro.ARREGLO) ? 1 : 0;
-        return Tipo.desdeTexto(p.getTipo(), dims);
+    public static Tipo tipoDeParametro(Parametro p) {
+        Tipo tipo = Tipo.desdeTexto(p.getTipo());
+        if (tipo != null && p.getTipoParametro() == TipoParametro.ARREGLO && tipo.getDimensiones() == 0) {
+            return new Tipo(tipo.getBase(), tipo.getNombreTipo(), 1);
+        }
+        return tipo;
     }
 }

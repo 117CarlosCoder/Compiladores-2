@@ -6,6 +6,7 @@ import com.compiladores.ast.instrucciones.*;
 import com.compiladores.semantico.tabla.CategoriaSimbolo;
 import com.compiladores.semantico.tabla.Simbolo;
 import com.compiladores.semantico.tabla.TablaSimbolos;
+import com.compiladores.servicio.modelo.ErrorCompilacion;
 
 import java.util.List;
 import java.util.Map;
@@ -14,11 +15,17 @@ public class ConstructorTablaSimbolos {
 
     private TablaSimbolos tabla;
     private String archivo;
+    private List<ErrorCompilacion> errores;
 
     public TablaSimbolos construir(ProyectoAST proyecto) {
+        return construir(proyecto, null);
+    }
+
+    public TablaSimbolos construir(ProyectoAST proyecto, List<ErrorCompilacion> errores) {
         this.tabla = new TablaSimbolos();
-        for (Map.Entry<String, Programa> modulo : proyecto.getModulos().entrySet()) {
-            registrarPrograma(modulo.getValue(), modulo.getKey());
+        this.errores = errores;
+        for (Map.Entry<String, Programa> importado : proyecto.getProgramasImportados().entrySet()) {
+            registrarPrograma(importado.getValue(), importado.getKey());
         }
         if (proyecto.getPrincipal() != null) {
             registrarPrograma(proyecto.getPrincipal(), proyecto.getArchivoPrincipal());
@@ -27,9 +34,28 @@ public class ConstructorTablaSimbolos {
     }
 
     public TablaSimbolos construir(Programa programa, String archivo) {
+        return construir(programa, archivo, null);
+    }
+
+    public TablaSimbolos construir(Programa programa, String archivo, List<ErrorCompilacion> errores) {
         this.tabla = new TablaSimbolos();
+        this.errores = errores;
         registrarPrograma(programa, archivo);
         return tabla;
+    }
+
+    private boolean guardar(Simbolo sim) {
+        boolean agregado = tabla.guardarEnAmbitoActual(sim);
+        if (!agregado && errores != null) {
+            errores.add(new ErrorCompilacion(
+                    ErrorCompilacion.TIPO_SEMANTICO,
+                    archivo,
+                    sim.getLinea(),
+                    sim.getColumna(),
+                    "Símbolo ya declarado en el ámbito " + sim.getAmbito() + ": '" + sim.getIdentificador() + "'"
+            ));
+        }
+        return agregado;
     }
 
     private void registrarPrograma(Programa programa, String nombreArchivo) {
@@ -38,6 +64,7 @@ public class ConstructorTablaSimbolos {
 
         if (!programa.getAmbito().isEmpty()) {
             tabla.entrarAmbito("MAIOR");
+            tabla.asociarAmbito(programa, tabla.getAmbitoActual());
             registrarLista(programa.getAmbito(), CategoriaSimbolo.VARIABLE);
             tabla.salirAmbito();
         }
@@ -47,8 +74,8 @@ public class ConstructorTablaSimbolos {
         if (inst == null) return;
 
         switch (inst) {
-            case DeclaracionVariable dv   -> tabla.guardarEnAmbitoActual(FabricaSimbolos.variable(dv, categoriaVar, tabla.nombreAmbitoActual(), archivo));
-            case DeclaracionArreglo da    -> tabla.guardarEnAmbitoActual(FabricaSimbolos.arreglo(da, categoriaVar, tabla.nombreAmbitoActual(), archivo));
+            case DeclaracionVariable dv   -> guardar(FabricaSimbolos.variable(dv, categoriaVar, tabla.nombreAmbitoActual(), archivo));
+            case DeclaracionArreglo da    -> guardar(FabricaSimbolos.arreglo(da, categoriaVar, tabla.nombreAmbitoActual(), archivo));
             case DeclaracionEstructura de -> registrarEstructura(de);
             case DeclaracionClase dc      -> registrarClase(dc);
             case Funcion fn               -> registrarFuncion(fn, CategoriaSimbolo.FUNCION);
@@ -63,17 +90,22 @@ public class ConstructorTablaSimbolos {
     }
 
     private void registrarEstructura(DeclaracionEstructura de) {
-        if (!tabla.guardarEnAmbitoActual(FabricaSimbolos.estructura(de, tabla.nombreAmbitoActual(), archivo))) return;
+        if (!guardar(FabricaSimbolos.estructura(de, tabla.nombreAmbitoActual(), archivo))) return;
 
         tabla.entrarAmbito("struct:" + de.getNombre());
+        tabla.asociarAmbito(de, tabla.getAmbitoActual());
+        tabla.getJerarquiaTipos().registrarTipo(de.getNombre(), tabla.getAmbitoActual());
         registrarLista(de.getCampos(), CategoriaSimbolo.CAMPO);
         tabla.salirAmbito();
     }
 
     private void registrarClase(DeclaracionClase dc) {
-        if (!tabla.guardarEnAmbitoActual(FabricaSimbolos.clase(dc, archivo))) return;
+        if (!guardar(FabricaSimbolos.clase(dc, archivo))) return;
 
         tabla.entrarAmbito("class:" + dc.getNombre());
+        tabla.asociarAmbito(dc, tabla.getAmbitoActual());
+        tabla.getJerarquiaTipos().registrarTipo(dc.getNombre(), tabla.getAmbitoActual());
+        tabla.getJerarquiaTipos().registrarHerencia(dc.getNombre(), dc.getNombrePadre());
         registrarLista(dc.getAtributos(), CategoriaSimbolo.ATRIBUTO);
         for (Constructor c : dc.getConstructores()) registrarConstructor(c);
         for (Funcion m : dc.getMetodos()) registrarFuncion(m, CategoriaSimbolo.METODO);
@@ -82,21 +114,22 @@ public class ConstructorTablaSimbolos {
 
     private void registrarConstructor(Constructor cons) {
         Simbolo sim = FabricaSimbolos.constructor(cons, tabla.nombreAmbitoActual(), archivo);
-        tabla.guardarEnAmbitoActual(sim);
-        registrarCuerpoSubrutina("constructor:" + sim.getIdentificador(), cons.getParametros(), cons.getAmbito());
+        guardar(sim);
+        registrarCuerpoSubrutina(cons, "constructor:" + sim.getIdentificador(), cons.getParametros(), cons.getAmbito());
     }
 
     private void registrarFuncion(Funcion fn, CategoriaSimbolo categoria) {
         Simbolo sim = FabricaSimbolos.funcion(fn, categoria, tabla.nombreAmbitoActual(), archivo);
-        tabla.guardarEnAmbitoActual(sim);
+        guardar(sim);
         String prefijo = (categoria == CategoriaSimbolo.METODO) ? "method:" : "function:";
-        registrarCuerpoSubrutina(prefijo + sim.getIdentificador(), fn.getParametros(), fn.getAmbito());
+        registrarCuerpoSubrutina(fn, prefijo + sim.getIdentificador(), fn.getParametros(), fn.getAmbito());
     }
 
-    private void registrarCuerpoSubrutina(String nombreAmbito, List<Parametro> parametros, Bloque bloque) {
+    private void registrarCuerpoSubrutina(com.compiladores.ast.NodoAST nodo, String nombreAmbito, List<Parametro> parametros, Bloque bloque) {
         tabla.entrarAmbito(nombreAmbito);
+        tabla.asociarAmbito(nodo, tabla.getAmbitoActual());
         for (Parametro p : parametros) {
-            tabla.guardarEnAmbitoActual(FabricaSimbolos.parametro(p, tabla.nombreAmbitoActual(), archivo));
+            guardar(FabricaSimbolos.parametro(p, tabla.nombreAmbitoActual(), archivo));
         }
         registrarBloque(bloque);
         tabla.salirAmbito();
@@ -110,8 +143,10 @@ public class ConstructorTablaSimbolos {
 
     private void registrarSwitch(CondicionalSwitch sw) {
         tabla.entrarAmbitoNumerado(sw.getEtiqueta());
+        tabla.asociarAmbito(sw, tabla.getAmbitoActual());
         for (CasoSwitch caso : sw.getCasos()) {
             tabla.entrarAmbitoNumerado(caso.getEtiqueta());
+            tabla.asociarAmbito(caso, tabla.getAmbitoActual());
             registrarLista(caso.getInstrucciones(), CategoriaSimbolo.VARIABLE);
             tabla.salirAmbito();
         }
@@ -121,6 +156,7 @@ public class ConstructorTablaSimbolos {
 
     private void registrarPara(CicloPara cp) {
         tabla.entrarAmbitoNumerado(cp.getEtiqueta());
+        tabla.asociarAmbito(cp, tabla.getAmbitoActual());
         registrar(cp.getInicio(), CategoriaSimbolo.VARIABLE);
         registrarBloque(cp.getAmbito());
         tabla.salirAmbito();
@@ -128,6 +164,7 @@ public class ConstructorTablaSimbolos {
 
     private void registrarConAmbito(String etiqueta, Bloque bloque) {
         tabla.entrarAmbitoNumerado(etiqueta);
+        tabla.asociarAmbito(bloque, tabla.getAmbitoActual());
         registrarBloque(bloque);
         tabla.salirAmbito();
     }
