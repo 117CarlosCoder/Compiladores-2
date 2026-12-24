@@ -75,9 +75,10 @@ condicionalSi: SI PAR_IZQ expresion PAR_DER ENTONCES bloque
                (SINO PAR_IZQ expresion PAR_DER ENTONCES bloque)*
                (CONTRARIO bloque)?;
 
-condicionalElegir: ELEGIR PAR_IZQ expresion PAR_DER LLAVE_IZQ NUEVA_LINEA? INDENT?
-                   casoElegir* siempreElegir?
-                   DEDENT? LLAVE_DER NUEVA_LINEA?;
+condicionalElegir: ELEGIR PAR_IZQ expresion PAR_DER
+                   ( LLAVE_IZQ NUEVA_LINEA? INDENT? casoElegir* siempreElegir? DEDENT? LLAVE_DER NUEVA_LINEA?
+                   | DOS_PUNTOS NUEVA_LINEA INDENT casoElegir* siempreElegir? DEDENT
+                   );
 
 casoElegir: CASO expresion DOS_PUNTOS (bloque | instruccion*);
 
@@ -117,7 +118,7 @@ argumentos: expresion (COMA expresion)*;
 expresion
     : PAR_IZQ expresion PAR_DER                                                    # ExprParentesis
     | op=(NEGACION | MENOS) expresion                                              # ExprUnaria
-    | expresion op=(POR | ENTRE) expresion                                         # ExprMultiplicativa
+    | expresion op=(POR | ENTRE | MODULO) expresion                                # ExprMultiplicativa
     | expresion op=(MAS | MENOS) expresion                                         # ExprAditiva
     | expresion op=(MENOR_QUE | MAYOR_QUE | MENOR_IGUAL | MAYOR_IGUAL) expresion   # ExprRelacional
     | expresion op=(IGUAL_IGUAL | DIFERENTE) expresion                             # ExprIgualdad
@@ -182,6 +183,7 @@ MAS             : '+';
 MENOS           : '-';
 POR             : '*';
 ENTRE           : '/';
+MODULO          : '%';
 MENOR_QUE       : '<';
 MAYOR_QUE       : '>';
 

@@ -19,6 +19,10 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -38,47 +42,95 @@ public class CargadorProyecto {
             return new ResultadoCarga(null, totalTokens[0]);
         }
 
-        Map<String, Programa> programasImportados = cargarImports(principal, nombreArchivo, carpetaArchivo, carpetaRaiz, errores, totalTokens);
+        File raizEfectiva = deducirRaizProyecto(principal, carpetaArchivo, carpetaRaiz);
+        Map<String, Programa> programasImportados = new LinkedHashMap<>();
+        Set<Path> archivosProcesados = new HashSet<>();
+
+        if (carpetaArchivo != null && nombreArchivo != null) {
+            File principalReal = new File(carpetaArchivo, new File(nombreArchivo).getName());
+            if (principalReal.exists()) {
+                archivosProcesados.add(normalizar(principalReal));
+            }
+        }
+
+        cargarImportsRecursivo(principal, nombreArchivo, carpetaArchivo, raizEfectiva,
+                programasImportados, archivosProcesados, errores, totalTokens);
+
         return new ResultadoCarga(new ProyectoAST(nombreArchivo, principal, programasImportados), totalTokens[0]);
     }
 
-    private Map<String, Programa> cargarImports(Programa principal, String nombreArchivo, File carpetaArchivo, File carpetaRaiz, List<ErrorCompilacion> errores, int[] totalTokens) {
-        Map<String, Programa> programasImportados = new LinkedHashMap<>();
-        Set<String> procesados = new HashSet<>();
+    private void cargarImportsRecursivo(Programa origen, String nombreOrigen, File carpetaArchivo, File carpetaRaiz,
+                                        Map<String, Programa> programasImportados, Set<Path> procesados,
+                                        List<ErrorCompilacion> errores, int[] totalTokens) {
+        for (String rutaImport : origen.getImports()) {
+            if (rutaImport.endsWith(".*")) {
+                cargarImportComodin(rutaImport, nombreOrigen, carpetaArchivo, carpetaRaiz,
+                        programasImportados, procesados, errores, totalTokens);
+                continue;
+            }
 
-        for (String rutaImport : principal.getImports()) {
             String rutaRelativa = convertirARutaRelativa(rutaImport);
             if (rutaRelativa == null) {
-                errorImport(errores, nombreArchivo, "Ruta de import inválida: " + rutaImport);
-            } else if (procesados.add(rutaRelativa)) {
-                Programa importado = cargarUnImport(rutaImport, rutaRelativa, nombreArchivo, carpetaArchivo, carpetaRaiz, errores, totalTokens);
-                if (importado != null) {
-                    programasImportados.put(rutaRelativa, importado);
-                }
+                errorImport(errores, nombreOrigen, "Ruta de import inválida: " + rutaImport);
+                continue;
             }
+
+            File archivoImport = resolverArchivoImport(rutaRelativa, carpetaArchivo, carpetaRaiz);
+            if (archivoImport == null) {
+                errorImport(errores, nombreOrigen, "No se encontró el archivo importado: " + rutaImport);
+                continue;
+            }
+            cargarArchivoImportado(archivoImport, rutaRelativa, rutaImport, nombreOrigen,
+                    carpetaArchivo, carpetaRaiz, programasImportados, procesados, errores, totalTokens);
         }
-        return programasImportados;
     }
 
-    private Programa cargarUnImport(String rutaImport, String rutaRelativa, String nombreArchivo, File carpetaArchivo, File carpetaRaiz, List<ErrorCompilacion> errores, int[] totalTokens) {
-        File archivoImport = resolverArchivoImport(rutaRelativa, carpetaArchivo, carpetaRaiz);
-        if (archivoImport == null) {
-            errorImport(errores, nombreArchivo, "No se encontró el archivo importado: " + rutaImport);
-            return null;
+    private void cargarImportComodin(String rutaImport, String nombreOrigen, File carpetaArchivo, File carpetaRaiz,
+                                     Map<String, Programa> programasImportados, Set<Path> procesados,
+                                     List<ErrorCompilacion> errores, int[] totalTokens) {
+        String paquete = rutaImport.substring(0, rutaImport.length() - 2);
+        String carpetaRelativa = paquete.replace('.', '/');
+        File directorio = resolverDirectorioImport(carpetaRelativa, carpetaArchivo, carpetaRaiz);
+        if (directorio == null) {
+            errorImport(errores, nombreOrigen, "No se encontró el paquete importado: " + rutaImport);
+            return;
         }
+
+        File[] archivos = directorio.listFiles((dir, name) -> name.endsWith(".z") || name.endsWith(".y"));
+        if (archivos == null) return;
+        Arrays.sort(archivos, Comparator.comparing(File::getName));
+
+        for (File f : archivos) {
+            String rutaRel = carpetaRelativa + "/" + f.getName();
+            cargarArchivoImportado(f, rutaRel, rutaImport, nombreOrigen,
+                    carpetaArchivo, carpetaRaiz, programasImportados, procesados, errores, totalTokens);
+        }
+    }
+
+    private void cargarArchivoImportado(File archivoImport, String rutaRelativa, String rutaImportOriginal,
+                                        String nombreOrigen, File carpetaArchivo, File carpetaRaiz,
+                                        Map<String, Programa> programasImportados, Set<Path> procesados,
+                                        List<ErrorCompilacion> errores, int[] totalTokens) {
+        if (!procesados.add(normalizar(archivoImport))) return;
 
         Lenguaje langImport = Lenguaje.desdeExtension(archivoImport.getName());
         if (langImport == null) {
-            errorImport(errores, nombreArchivo, "Extensión no soportada en import: " + rutaImport);
-            return null;
+            errorImport(errores, nombreOrigen, "Extensión no soportada en import: " + rutaImportOriginal);
+            return;
         }
 
         try {
             String codigoImport = Files.readString(archivoImport.toPath(), StandardCharsets.UTF_8);
-            return parsearArchivo(codigoImport, langImport, rutaRelativa, errores, totalTokens);
+            Programa importado = parsearArchivo(codigoImport, langImport, rutaRelativa, errores, totalTokens);
+            if (importado != null) {
+                programasImportados.put(rutaRelativa, importado);
+                if (!importado.getImports().isEmpty()) {
+                    cargarImportsRecursivo(importado, rutaRelativa, archivoImport.getParentFile(), carpetaRaiz,
+                            programasImportados, procesados, errores, totalTokens);
+                }
+            }
         } catch (IOException ex) {
-            errorImport(errores, nombreArchivo, "Error al leer " + rutaImport + ": " + ex.getMessage());
-            return null;
+            errorImport(errores, nombreOrigen, "Error al leer " + rutaImportOriginal + ": " + ex.getMessage());
         }
     }
 
@@ -136,20 +188,64 @@ public class CargadorProyecto {
     }
 
     private String convertirARutaRelativa(String rutaImport) {
-        int ultimoPunto = rutaImport.lastIndexOf('.');
-        if (ultimoPunto <= 0) return null;
-        return rutaImport.substring(0, ultimoPunto).replace('.', '/') + rutaImport.substring(ultimoPunto);
+        if (rutaImport == null || rutaImport.isBlank()) return null;
+        if (rutaImport.endsWith(".z") || rutaImport.endsWith(".y") || rutaImport.endsWith(".pig")) {
+            int ultimoPunto = rutaImport.lastIndexOf('.');
+            if (ultimoPunto <= 0) return null;
+            return rutaImport.substring(0, ultimoPunto).replace('.', '/') + rutaImport.substring(ultimoPunto);
+        }
+        // Import estilo Java en Zetariano sin extensión (ej. modelos.Nodo -> modelos/Nodo.z)
+        return rutaImport.replace('.', '/') + ".z";
+    }
+
+    private File deducirRaizProyecto(Programa principal, File carpetaArchivo, File carpetaRaiz) {
+        if (carpetaRaiz != null) return carpetaRaiz;
+        if (carpetaArchivo == null) return null;
+        if (principal.getPaquete() != null && !principal.getPaquete().isBlank()) {
+            File actual = carpetaArchivo;
+            int niveles = principal.getPaquete().split("\\.").length;
+            for (int i = 0; i < niveles && actual.getParentFile() != null; i++) {
+                actual = actual.getParentFile();
+            }
+            return actual;
+        }
+        return carpetaArchivo;
+    }
+
+    private List<File> basesDeBusqueda(File carpetaArchivo, File carpetaRaiz) {
+        List<File> bases = new ArrayList<>();
+        if (carpetaArchivo != null) bases.add(carpetaArchivo);
+        if (carpetaRaiz != null) bases.add(carpetaRaiz);
+        if (carpetaArchivo != null && carpetaArchivo.getParentFile() != null) {
+            bases.add(carpetaArchivo.getParentFile());
+        }
+        return bases;
     }
 
     private File resolverArchivoImport(String rutaRelativa, File carpetaArchivo, File carpetaRaiz) {
-        for (File dir : new File[]{carpetaArchivo, carpetaRaiz}) {
-            if (dir != null) {
-                File candidato = new File(dir, rutaRelativa);
-                if (candidato.exists() && candidato.isFile()) return candidato;
-            }
+        for (File dir : basesDeBusqueda(carpetaArchivo, carpetaRaiz)) {
+            File candidato = new File(dir, rutaRelativa);
+            if (candidato.exists() && candidato.isFile()) return candidato;
         }
         File local = new File(rutaRelativa);
         return (local.exists() && local.isFile()) ? local : null;
+    }
+
+    private File resolverDirectorioImport(String carpetaRelativa, File carpetaArchivo, File carpetaRaiz) {
+        for (File dir : basesDeBusqueda(carpetaArchivo, carpetaRaiz)) {
+            File candidato = new File(dir, carpetaRelativa);
+            if (candidato.exists() && candidato.isDirectory()) return candidato;
+        }
+        File local = new File(carpetaRelativa);
+        return (local.exists() && local.isDirectory()) ? local : null;
+    }
+
+    private Path normalizar(File f) {
+        try {
+            return f.toPath().toAbsolutePath().normalize();
+        } catch (Exception e) {
+            return f.getAbsoluteFile().toPath();
+        }
     }
 
     private <T extends Recognizer<?, ?>> T configurarErrores(T recognizer, BaseErrorListener registradorErrores) {

@@ -8,10 +8,12 @@ import com.compiladores.ast.instrucciones.*;
 import com.compiladores.zetarianoBaseVisitor;
 import com.compiladores.zetarianoParser;
 import org.antlr.v4.runtime.Token;
+import org.antlr.v4.runtime.tree.TerminalNode;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class ConstructorAstZetariano extends zetarianoBaseVisitor<NodoAST> {
 
@@ -22,12 +24,26 @@ public class ConstructorAstZetariano extends zetarianoBaseVisitor<NodoAST> {
 
     @Override
     public NodoAST visitPrograma(zetarianoParser.ProgramaContext ctx) {
+        String paquete = null;
+        if (ctx.declaracionPaquete() != null) {
+            paquete = ctx.declaracionPaquete().ID().stream()
+                    .map(TerminalNode::getText)
+                    .collect(Collectors.joining("."));
+        }
+        List<String> imports = new ArrayList<>();
+        for (zetarianoParser.DeclaracionImportContext impCtx : ctx.declaracionImport()) {
+            String texto = impCtx.getText();
+            // Quita prefijo "import" y ";" final
+            if (texto.startsWith("import")) texto = texto.substring("import".length());
+            if (texto.endsWith(";")) texto = texto.substring(0, texto.length() - 1);
+            imports.add(texto);
+        }
         List<Instruccion> clases = new ArrayList<>();
         for (zetarianoParser.DeclaracionClaseContext claseCtx : ctx.declaracionClase()) {
             clases.add((Instruccion) visit(claseCtx));
         }
         Token start = ctx.getStart();
-        return new Programa("Zetariano", Collections.emptyList(), clases, Collections.emptyList(), start.getLine(), start.getCharPositionInLine());
+        return new Programa("Zetariano", paquete, imports, clases, Collections.emptyList(), start.getLine(), start.getCharPositionInLine());
     }
 
     @Override

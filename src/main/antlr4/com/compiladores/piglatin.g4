@@ -60,17 +60,17 @@ impresion: IMPRIMIR expresion (IMPRIMIR expresion)* PUNTO_Y_COMA;
 
 lectura: ID? LEER PUNTO_Y_COMA?;
 
-condicionalSi: SI PAR_IZQ expresion PAR_DER bloque ramaSinoSi* ramaSino? FIN_BLOQUE PUNTO_Y_COMA;
+condicionalSi: SI PAR_IZQ expresion PAR_DER bloque ramaSinoSi* ramaSino? (FIN_BLOQUE PUNTO_Y_COMA)?;
 
 ramaSinoSi: SINO PAR_IZQ expresion PAR_DER bloque;
 
 ramaSino: SINO bloque;
 
-cicloMientras: MIENTRAS PAR_IZQ expresion PAR_DER bloque FIN_BLOQUE PUNTO_Y_COMA;
+cicloMientras: MIENTRAS PAR_IZQ expresion PAR_DER bloque (FIN_BLOQUE PUNTO_Y_COMA)?;
 
 cicloHacer: HACER bloque MIENTRAS PAR_IZQ expresion PAR_DER PUNTO_Y_COMA;
 
-cicloPara: PARA PAR_IZQ paraIncio PUNTO_Y_COMA expresion PUNTO_Y_COMA paraPaso PAR_DER bloque FIN_BLOQUE PUNTO_Y_COMA;
+cicloPara: PARA PAR_IZQ paraIncio PUNTO_Y_COMA expresion PUNTO_Y_COMA paraPaso PAR_DER bloque (FIN_BLOQUE PUNTO_Y_COMA)?;
 
 paraIncio: ESTO ID DOS_PUNTOS tipo expresion    # ParaInicioDeclaracion
          | asignacion                           # ParaInicioAsignacion;

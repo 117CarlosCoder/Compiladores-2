@@ -1,6 +1,10 @@
 grammar zetariano;
 
-programa: declaracionClase+ EOF;
+programa: declaracionPaquete? declaracionImport* declaracionClase+ EOF;
+
+declaracionPaquete: PAQUETE ID (PUNTO ID)* PUNTO_Y_COMA;
+
+declaracionImport: IMPORTAR ID (PUNTO (ID | POR))* PUNTO_Y_COMA;
 
 declaracionClase: modificador? CLASE ID (EXTIENDE ID)? LLAVE_IZQ elementoClase* LLAVE_DER ;
 
@@ -140,6 +144,8 @@ literal : LIT_ENTERO         # LitEntero
         | NULO               # LitNulo
         ;
 
+PAQUETE         : 'package';
+IMPORTAR        : 'import';
 PUBLICO         : 'public';
 PRIVADO         : 'private';
 PROTEGIDO       : 'protected';
