@@ -90,7 +90,7 @@ public final class ValidadorPOO {
         Tipo retornoHijo = Tipo.desdeTexto(metodo.getTipoRetorno());
 
         Simbolo metodoPadre = ctx.getJerarquia().buscarMetodos(padre, metodo.getNombre()).stream()
-                .filter(s -> nivelVisibilidad(s.getVisibilidad()) >= 1)
+                .filter(s -> esAccesibleParaSubclase(s, dc.getNombre(), ctx.getJerarquia()))
                 .filter(s -> s.getTiposParametros().equals(tiposParams))
                 .findFirst()
                 .orElse(null);
@@ -150,9 +150,17 @@ public final class ValidadorPOO {
 
         if (tiposArgs.contains(null)) return;
 
-        boolean ok = constructores.stream().anyMatch(c -> coincideFirma(c.getTiposParametros(), tiposArgs, ctx.getJerarquia()));
-        if (!ok) {
+        Simbolo elegido = constructores.stream()
+                .filter(c -> c.getTiposParametros().equals(tiposArgs))
+                .findFirst()
+                .orElseGet(() -> constructores.stream()
+                        .filter(c -> coincideFirma(c.getTiposParametros(), tiposArgs, ctx.getJerarquia()))
+                        .findFirst()
+                        .orElse(null));
+        if (elegido == null) {
             ctx.error(sup, "Ningún constructor de la superclase '" + padre + "' coincide con los argumentos " + tiposArgs);
+        } else {
+            ctx.getTabla().asociarSimbolo(sup, elegido);
         }
     }
 
@@ -167,15 +175,33 @@ public final class ValidadorPOO {
         if ("public".equals(vis)) return;
 
         if ("protected".equals(vis)) {
-            if (claseActual != null && ctx.getJerarquia().esSubclaseDe(claseActual, claseDuena)) {
+            if (claseActual != null && (ctx.getJerarquia().esSubclaseDe(claseActual, claseDuena)
+                    || ctx.getJerarquia().mismoPaquete(claseActual, claseDuena))) {
                 return;
             }
             ctx.error(nodo, "Acceso denegado: '" + simbolo.getNombre() + "' es protected en '" + claseDuena + "'");
             return;
         }
 
-        String etiqueta = "private".equals(vis) ? "private" : "default (privado de clase)";
-        ctx.error(nodo, "Acceso denegado: '" + simbolo.getNombre() + "' es " + etiqueta + " en '" + claseDuena + "'");
+        if ("default".equals(vis)) {
+            if (claseActual != null && ctx.getJerarquia().mismoPaquete(claseActual, claseDuena)) {
+                return;
+            }
+            ctx.error(nodo, "Acceso denegado: '" + simbolo.getNombre() + "' es default (package-private) en '" + claseDuena + "'");
+            return;
+        }
+
+        ctx.error(nodo, "Acceso denegado: '" + simbolo.getNombre() + "' es private en '" + claseDuena + "'");
+    }
+
+    private static boolean esAccesibleParaSubclase(Simbolo simbolo, String claseHija, JerarquiaTipos jerarquia) {
+        String vis = normalizarVisibilidad(simbolo.getVisibilidad());
+        if ("public".equals(vis) || "protected".equals(vis)) return true;
+        if ("default".equals(vis)) {
+            String claseDuena = extraerClaseDuena(simbolo.getAmbito());
+            return jerarquia.mismoPaquete(claseHija, claseDuena);
+        }
+        return false;
     }
 
     private static boolean tieneConstructorVacio(Ambito ambPadre, String padre) {

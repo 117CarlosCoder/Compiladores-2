@@ -66,7 +66,7 @@ package "com.compiladores.ast.expresiones" #E8F5E9 {
         - indice : Expresion
     }
     class Llamada {
-        - objetivo : Expresion
+        - funcion : Expresion
         - argumentos : List<Expresion>
     }
     class NuevoObjeto {
@@ -547,7 +547,7 @@ OperacionBinaria --> Expresion : izquierda / derecha
 OperacionUnaria --> Expresion : operando
 AccesoMiembro --> Expresion : objeto
 AccesoIndice --> Expresion : arreglo / indice
-Llamada --> Expresion : objetivo
+Llamada --> Expresion : funcion
 Llamada o-- "0..*" Expresion : argumentos
 NuevoObjeto o-- "0..*" Expresion : argumentos
 NuevoArreglo o-- "0..*" Expresion : dimensiones

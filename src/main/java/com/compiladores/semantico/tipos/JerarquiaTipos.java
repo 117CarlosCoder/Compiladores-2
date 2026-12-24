@@ -17,11 +17,27 @@ public class JerarquiaTipos {
 
     private final Map<String, Ambito> ambitosTipos = new LinkedHashMap<>();
     private final Map<String, String> padresClase = new HashMap<>();
+    private final Map<String, String> paquetesTipos = new HashMap<>();
 
     public void registrarTipo(String nombreTipo, Ambito ambito) {
         if (nombreTipo != null && ambito != null) {
             ambitosTipos.put(nombreTipo, ambito);
         }
+    }
+
+    public void registrarPaquete(String nombreTipo, String paquete) {
+        if (nombreTipo != null) {
+            paquetesTipos.put(nombreTipo, paquete != null ? paquete : "");
+        }
+    }
+
+    public String obtenerPaquete(String nombreTipo) {
+        return paquetesTipos.getOrDefault(nombreTipo, "");
+    }
+
+    public boolean mismoPaquete(String claseA, String claseB) {
+        if (claseA == null || claseB == null) return false;
+        return obtenerPaquete(claseA).equals(obtenerPaquete(claseB));
     }
 
     public Ambito obtenerAmbito(String nombreTipo) {

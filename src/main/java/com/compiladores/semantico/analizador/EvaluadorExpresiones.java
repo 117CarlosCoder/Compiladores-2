@@ -4,6 +4,7 @@ import com.compiladores.ast.Expresion;
 import com.compiladores.ast.expresiones.*;
 import com.compiladores.semantico.tabla.Ambito;
 import com.compiladores.semantico.tabla.Simbolo;
+import com.compiladores.semantico.tipos.EntradaTipo;
 import com.compiladores.semantico.tipos.JerarquiaTipos;
 import com.compiladores.semantico.tipos.Tipo;
 import com.compiladores.servicio.modelo.ErrorCompilacion;
@@ -164,7 +165,72 @@ public class EvaluadorExpresiones {
             ctx.error(acc, "No se puede indexar un valor de tipo " + tipoArr + " (no es un arreglo)");
             return null;
         }
+        validarRangoIndiceConstante(acc);
         return new Tipo(tipoArr.getBase(), tipoArr.getNombreTipo(), tipoArr.getDimensiones() - 1);
+    }
+
+    private void validarRangoIndiceConstante(AccesoIndice acc) {
+        if (ctx.getTabla() == null) return;
+        Integer indice = ValidadorDeclaraciones.evaluarConstanteEntera(acc.getIndice());
+        if (indice == null) return;
+
+        EntradaTipo et = buscarEntradaTipoArreglo(acc.getArreglo());
+        if (et != null && et.getMinimo() != null && et.getMaximo() != null) {
+            if (indice < et.getMinimo() || indice > et.getMaximo()) {
+                ctx.error(acc.getIndice(), "Índice fuera de rango: " + indice
+                        + " fuera del límite [" + et.getMinimo() + ".." + et.getMaximo() + "]");
+            }
+        }
+    }
+
+    private EntradaTipo buscarEntradaTipoArreglo(Expresion expr) {
+        if (expr instanceof Identificador id) {
+            Simbolo sim = buscarSimboloSilencioso(id.getNombre());
+            return (sim != null) ? ctx.getTabla().getTablaTipos().buscarPorId(sim.getTipoId()) : null;
+        }
+        if (expr instanceof AccesoAtributo acc) {
+            Tipo tipoObj = evaluarSilenciosoObjeto(acc.getObjeto());
+            if (tipoObj == null || tipoObj.getNombreTipo() == null) return null;
+            Simbolo attr = ctx.getJerarquia().buscarAtributo(tipoObj.getNombreTipo(), acc.getAtributo());
+            return (attr != null) ? ctx.getTabla().getTablaTipos().buscarPorId(attr.getTipoId()) : null;
+        }
+        if (expr instanceof AccesoIndice acc) {
+            EntradaTipo padre = buscarEntradaTipoArreglo(acc.getArreglo());
+            return (padre != null && padre.getTipoBaseId() != null)
+                    ? ctx.getTabla().getTablaTipos().buscarPorId(padre.getTipoBaseId()) : null;
+        }
+        return null;
+    }
+
+    private Tipo evaluarSilenciosoObjeto(Expresion expr) {
+        if (expr instanceof Identificador id) {
+            if ("this".equals(id.getNombre())) return ctx.getClaseActual() != null ? Tipo.clase(ctx.getClaseActual()) : null;
+            Simbolo sim = buscarSimboloSilencioso(id.getNombre());
+            return (sim != null) ? sim.getTipo() : null;
+        }
+        if (expr instanceof AccesoAtributo acc) {
+            Tipo base = evaluarSilenciosoObjeto(acc.getObjeto());
+            if (base == null || base.getNombreTipo() == null) return null;
+            Simbolo attr = ctx.getJerarquia().buscarAtributo(base.getNombreTipo(), acc.getAtributo());
+            return (attr != null) ? attr.getTipo() : null;
+        }
+        return null;
+    }
+
+    private Simbolo buscarSimboloSilencioso(String nombre) {
+        Ambito actual = ctx.getAmbitoActual();
+        String claseActual = ctx.getClaseActual();
+        if (claseActual == null) {
+            return (actual != null) ? actual.buscar(nombre) : null;
+        }
+        while (actual != null && actual.getPadre() != null) {
+            Simbolo local = actual.buscarEnActual(nombre);
+            if (local != null) return local;
+            actual = actual.getPadre();
+        }
+        Simbolo heredado = ctx.getJerarquia().buscarAtributo(claseActual, nombre);
+        if (heredado != null) return heredado;
+        return (actual != null) ? actual.buscarEnActual(nombre) : null;
     }
 
     private Tipo evaluarListaValores(ListaValores lista) {

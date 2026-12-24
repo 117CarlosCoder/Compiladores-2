@@ -8,12 +8,12 @@ import java.util.List;
 @Getter
 public class Llamada extends Expresion {
 
-    private final Expresion objetivo;
+    private final Expresion funcion;
     private final List<Expresion> argumentos;
 
-    public Llamada(Expresion objetivo, List<Expresion> argumentos, int linea, int columna) {
+    public Llamada(Expresion funcion, List<Expresion> argumentos, int linea, int columna) {
         super(linea, columna);
-        this.objetivo = objetivo;
+        this.funcion = funcion;
         this.argumentos = argumentos;
     }
 

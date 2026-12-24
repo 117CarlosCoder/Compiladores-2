@@ -41,12 +41,28 @@ public class AnalizadorSemantico {
         ctx.setArchivoActual(nombreArchivo);
         ctx.setAmbitoActual(ctx.getTabla().getAmbitoGlobal());
         ctx.getTraza().abrirSeccionEnTraza("Archivo: " + nombreArchivo + " [ámbito GLOBAL]");
+        validarPaqueteArchivo(programa, nombreArchivo);
         analizarLista(programa.getGlobales());
 
         if (!programa.getAmbito().isEmpty()) {
             ctx.enAmbito(programa, () -> analizarLista(programa.getAmbito()));
         }
         ctx.getTraza().cerrarSeccionEnTraza();
+    }
+
+    private void validarPaqueteArchivo(Programa programa, String nombreArchivo) {
+        String paqueteDeclarado = programa.getPaquete();
+        if (paqueteDeclarado == null || paqueteDeclarado.isBlank() || nombreArchivo == null) return;
+
+        String normalizado = nombreArchivo.replace('\\', '/');
+        int ultimaBarra = normalizado.lastIndexOf('/');
+        if (ultimaBarra <= 0) return;
+
+        String paqueteCarpeta = normalizado.substring(0, ultimaBarra).replace('/', '.');
+        if (!paqueteDeclarado.equals(paqueteCarpeta)) {
+            ctx.error(programa, "El paquete declarado '" + paqueteDeclarado
+                    + "' no coincide con la carpeta del archivo ('" + paqueteCarpeta + "')");
+        }
     }
 
     private void analizarInstruccion(Instruccion inst) {
@@ -69,6 +85,7 @@ public class AnalizadorSemantico {
                 case Impresion imp            -> imp.getExpresiones().forEach(this::evaluar);
                 case Lectura lec              -> evaluar(lec.getDestino());
                 case InstruccionExpresion ie  -> evaluar(ie.getExpresion());
+                case DeclaracionEstructura de -> ValidadorDeclaraciones.validarEstructura(de, evaluador, ctx);
                 case DeclaracionClase dc      -> validarClase(dc);
                 case Funcion fn               -> validarFuncion(fn);
                 case Bloque b                 -> validarBloque(b);
@@ -171,8 +188,51 @@ public class AnalizadorSemantico {
 
     private void validarFuncion(Funcion fn) {
         Tipo retorno = Tipo.desdeTexto(fn.getTipoRetorno());
-        ctx.enSubrutina(retorno != null ? retorno : VACIO, false,
-                () -> ctx.enAmbito(fn, () -> analizarInstruccionesDe(fn.getAmbito())));
+        Tipo tipoEsperado = (retorno != null) ? retorno : VACIO;
+        ctx.enSubrutina(tipoEsperado, false, () -> ctx.enAmbito(fn, () -> {
+            analizarInstruccionesDe(fn.getAmbito());
+            if (!VACIO.equals(tipoEsperado) && !garantizaRetorno(fn.getAmbito())) {
+                ctx.error(fn, "La función o método '" + fn.getNombre()
+                        + "' debe retornar un valor de tipo " + tipoEsperado + " en todos los caminos de ejecución");
+            }
+        }));
+    }
+
+    private boolean garantizaRetorno(Instruccion inst) {
+        if (inst == null) return false;
+        if (inst instanceof Retorno) return true;
+        if (inst instanceof Bloque b) {
+            for (Instruccion sub : b.getInstrucciones()) {
+                if (garantizaRetorno(sub)) return true;
+            }
+            return false;
+        }
+        if (inst instanceof CondicionalSi si) {
+            if (si.getSino() == null) return false;
+            if (!garantizaRetorno(si.getEntonces())) return false;
+            for (CondicionalSi rama : si.getSinoSi()) {
+                if (!garantizaRetorno(rama.getEntonces())) return false;
+            }
+            return garantizaRetorno(si.getSino());
+        }
+        if (inst instanceof CondicionalSwitch sw) {
+            if (sw.getDefecto() == null || !garantizaRetorno(sw.getDefecto())) return false;
+            boolean siguienteRetorna = true;
+            List<CasoSwitch> casos = sw.getCasos();
+            for (int i = casos.size() - 1; i >= 0; i--) {
+                List<Instruccion> insts = casos.get(i).getInstrucciones();
+                boolean retornaCaso = false;
+                boolean tieneBreak = false;
+                for (Instruccion sub : insts) {
+                    if (garantizaRetorno(sub)) { retornaCaso = true; break; }
+                    if (sub instanceof ControlCiclo cc && "ROMPER".equals(cc.getTipo())) { tieneBreak = true; break; }
+                }
+                if (!retornaCaso && (tieneBreak || !siguienteRetorna)) return false;
+                siguienteRetorna = true;
+            }
+            return true;
+        }
+        return false;
     }
 
     private void validarCondicionBooleana(Expresion condicion, String estructura) {
@@ -196,9 +256,27 @@ public class AnalizadorSemantico {
 
     private void analizarLista(List<Instruccion> instrucciones) {
         if (instrucciones == null) return;
+        boolean flujoTerminado = false;
+        boolean inalcanzableReportado = false;
         for (Instruccion inst : instrucciones) {
+            if (flujoTerminado && !inalcanzableReportado && inst != null) {
+                ctx.error(inst, "Código inalcanzable después de sentencia de retorno o salto");
+                inalcanzableReportado = true;
+            }
             analizarInstruccion(inst);
+            if (terminaFlujo(inst)) {
+                flujoTerminado = true;
+            }
         }
+    }
+
+    private boolean terminaFlujo(Instruccion inst) {
+        if (inst instanceof Retorno) return true;
+        if (inst instanceof ControlCiclo cc) {
+            return ("ROMPER".equals(cc.getTipo()) && ctx.puedeRomper())
+                    || ("CONTINUAR".equals(cc.getTipo()) && ctx.enCiclo());
+        }
+        return garantizaRetorno(inst);
     }
 
     private Tipo evaluar(Expresion expr) {

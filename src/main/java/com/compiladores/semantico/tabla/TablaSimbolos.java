@@ -28,6 +28,7 @@ public class TablaSimbolos {
 
     private final Map<String, Integer> contadoresAmbitos = new HashMap<>();
     private final Map<NodoAST, Ambito>  ambitosPorNodo = new IdentityHashMap<>();
+    private final Map<NodoAST, Simbolo> simbolosResueltos = new IdentityHashMap<>();
 
     public void asociarAmbito(NodoAST nodo, Ambito ambito) {
         if (nodo != null && ambito != null) {
@@ -37,6 +38,16 @@ public class TablaSimbolos {
 
     public Ambito obtenerAmbito(NodoAST nodo) {
         return ambitosPorNodo.get(nodo);
+    }
+
+    public void asociarSimbolo(NodoAST nodo, Simbolo simbolo) {
+        if (nodo != null && simbolo != null) {
+            simbolosResueltos.put(nodo, simbolo);
+        }
+    }
+
+    public Simbolo obtenerSimboloResuelto(NodoAST nodo) {
+        return simbolosResueltos.get(nodo);
     }
 
     public void entrarAmbito(String nombre) {

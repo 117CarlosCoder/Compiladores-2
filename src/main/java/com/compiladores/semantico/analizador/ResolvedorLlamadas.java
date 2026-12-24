@@ -48,12 +48,12 @@ public class ResolvedorLlamadas {
 
     public Tipo evaluarLlamada(Llamada llamada) {
         List<Tipo> tiposArgs = evaluarArgumentos(llamada.getArgumentos());
-        Expresion objetivo = llamada.getObjetivo();
+        Expresion funcion = llamada.getFuncion();
 
-        if (objetivo instanceof Identificador id) {
+        if (funcion instanceof Identificador id) {
             return resolverLlamadaDirecta(id, tiposArgs, llamada);
         }
-        if (objetivo instanceof AccesoAtributo acc) {
+        if (funcion instanceof AccesoAtributo acc) {
             return resolverLlamadaMetodo(acc, tiposArgs, llamada);
         }
 
@@ -90,6 +90,8 @@ public class ResolvedorLlamadas {
         } else if (coincidencias.size() > 1) {
             ctx.error(nuevo, "Llamada ambigua al constructor '" + clase + "' con argumentos " + tiposArgs
                     + ": coincide con " + formatearSobrecargas(coincidencias));
+        } else {
+            ctx.getTabla().asociarSimbolo(nuevo, coincidencias.getFirst());
         }
         return Tipo.clase(clase);
     }
@@ -159,6 +161,7 @@ public class ResolvedorLlamadas {
         if (elegido.getCategoria() == CategoriaSimbolo.METODO) {
             ValidadorPOO.validarVisibilidad(elegido, nodo, ctx);
         }
+        ctx.getTabla().asociarSimbolo(nodo, elegido);
         return elegido.getTipo();
     }
 

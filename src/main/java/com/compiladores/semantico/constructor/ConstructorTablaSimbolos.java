@@ -25,6 +25,7 @@ public class ConstructorTablaSimbolos {
 
     private TablaSimbolos tabla;
     private String archivo;
+    private String paqueteActual;
     private List<ErrorCompilacion> errores;
     private List<ArregloPendiente> arreglosPendientes;
 
@@ -106,6 +107,7 @@ public class ConstructorTablaSimbolos {
 
     private void registrarPrograma(Programa programa, String nombreArchivo) {
         this.archivo = nombreArchivo;
+        this.paqueteActual = resolverPaquete(programa.getPaquete(), nombreArchivo);
         registrarLista(programa.getGlobales(), CategoriaSimbolo.VARIABLE);
 
         if (!programa.getAmbito().isEmpty()) {
@@ -114,6 +116,17 @@ public class ConstructorTablaSimbolos {
             registrarLista(programa.getAmbito(), CategoriaSimbolo.VARIABLE);
             tabla.salirAmbito();
         }
+    }
+
+    private String resolverPaquete(String paqueteExplicito, String nombreArchivo) {
+        if (paqueteExplicito != null && !paqueteExplicito.isBlank()) {
+            return paqueteExplicito.trim();
+        }
+        if (nombreArchivo == null) return "";
+        String normalizado = nombreArchivo.replace('\\', '/');
+        int ultimaBarra = normalizado.lastIndexOf('/');
+        if (ultimaBarra <= 0) return "";
+        return normalizado.substring(0, ultimaBarra).replace('/', '.');
     }
 
     private void registrar(Instruccion inst, CategoriaSimbolo categoriaVar) {
@@ -173,6 +186,7 @@ public class ConstructorTablaSimbolos {
         tabla.entrarAmbito("class:" + dc.getNombre());
         tabla.asociarAmbito(dc, tabla.getAmbitoActual());
         tabla.getJerarquiaTipos().registrarTipo(dc.getNombre(), tabla.getAmbitoActual());
+        tabla.getJerarquiaTipos().registrarPaquete(dc.getNombre(), paqueteActual);
         tabla.getJerarquiaTipos().registrarHerencia(dc.getNombre(), dc.getNombrePadre());
         registrarLista(dc.getAtributos(), CategoriaSimbolo.ATRIBUTO);
         for (Constructor c : dc.getConstructores()) registrarConstructor(c);
