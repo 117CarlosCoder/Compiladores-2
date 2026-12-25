@@ -1,4 +1,4 @@
-% funciones
+%funciones
 potencia(entero base, entero exp) -> entero:
     si (exp <= 0) entonces
         retornar 1

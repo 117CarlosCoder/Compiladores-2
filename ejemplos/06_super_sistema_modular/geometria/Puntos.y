@@ -1,4 +1,4 @@
-% estructuras
+%estructuras
 estructura Punto2D:
     entero x
     entero y
@@ -8,7 +8,7 @@ estructura Punto3D:
     entero y
     entero z
 
-% funciones
+%funciones
 crear_punto_2d(entero x, entero y) -> entero:
     retornar x + y
 

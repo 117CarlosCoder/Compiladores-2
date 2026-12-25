@@ -1,4 +1,4 @@
-% estructuras
+%estructuras
 estructura Rectangulo:
     entero base
     entero altura
@@ -8,7 +8,7 @@ estructura Caja:
     entero ancho
     entero alto
 
-% funciones
+%funciones
 area_rectangulo(Rectangulo r) -> entero:
     retornar r.base * r.altura
 
