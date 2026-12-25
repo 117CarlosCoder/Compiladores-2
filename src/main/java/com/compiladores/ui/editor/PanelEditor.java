@@ -2,100 +2,249 @@ package com.compiladores.ui.editor;
 
 import com.compiladores.ui.tema.TemaUi;
 import com.compiladores.ui.util.FabricaComponentes;
+import com.formdev.flatlaf.FlatClientProperties;
 import org.kordamp.ikonli.feather.Feather;
 
 import javax.swing.*;
-import javax.swing.text.BadLocationException;
-import javax.swing.undo.UndoManager;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.io.File;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 public class PanelEditor extends JPanel {
 
-    private static final int TAMANO_BASE = 13;
-    private static final int TAMANO_MIN = 9;
-    private static final int TAMANO_MAX = 32;
-
-    private final JLabel etiquetaPestana;
-    private final JTextArea areaCodigo;
-    private final NumeroLinea numeroLinea;
-    private final UndoManager undoManager = new UndoManager();
-    private int tamanoFuente = TAMANO_BASE;
+    private final JTabbedPane pestanas;
     private BiConsumer<Integer, Integer> alMoverCursor;
+    private Consumer<File> alCambiarArchivoActivo;
+    private Runnable alMinimizar;
 
     public PanelEditor() {
         super(new BorderLayout());
 
-        areaCodigo = new JTextArea();
-        areaCodigo.setFont(TemaUi.FUENTE_CODIGO);
-        areaCodigo.setTabSize(4);
-        areaCodigo.setBorder(BorderFactory.createEmptyBorder(8, 6, 8, 12));
-        areaCodigo.getDocument().addUndoableEditListener(undoManager);
-        areaCodigo.addCaretListener(e -> notificarCursor());
+        pestanas = new JTabbedPane();
+        pestanas.setFont(TemaUi.FUENTE_UI_BOLD);
+        pestanas.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
+        pestanas.putClientProperty(FlatClientProperties.TABBED_PANE_TAB_CLOSABLE, true);
+        pestanas.putClientProperty(FlatClientProperties.TABBED_PANE_TAB_CLOSE_TOOLTIPTEXT, "Cerrar pestaña");
+        pestanas.putClientProperty(FlatClientProperties.TABBED_PANE_TAB_CLOSE_CALLBACK,
+                (BiConsumer<JTabbedPane, Integer>) (tp, idx) -> cerrarPestana(idx));
+        pestanas.putClientProperty(FlatClientProperties.TABBED_PANE_SHOW_TAB_SEPARATORS, true);
+        pestanas.putClientProperty(FlatClientProperties.TABBED_PANE_SCROLL_BUTTONS_POLICY,
+                FlatClientProperties.TABBED_PANE_POLICY_AS_NEEDED);
+        pestanas.putClientProperty(FlatClientProperties.TABBED_PANE_TABS_POPUP_POLICY,
+                FlatClientProperties.TABBED_PANE_POLICY_AS_NEEDED);
 
-        numeroLinea = new NumeroLinea(areaCodigo);
-        BarraBusqueda barraBusqueda = new BarraBusqueda(areaCodigo);
+        JPanel accionesBarra = new JPanel(new FlowLayout(FlowLayout.RIGHT, 2, 2));
+        accionesBarra.setOpaque(false);
+        accionesBarra.add(FabricaComponentes.botonIcono("Nueva pestaña (Ctrl+N)", Feather.PLUS, this::nuevaPestana));
+        accionesBarra.add(FabricaComponentes.botonIcono("Minimizar editor (Ctrl+E)", Feather.MINUS, () -> {
+            if (alMinimizar != null) alMinimizar.run();
+        }));
+        pestanas.putClientProperty(FlatClientProperties.TABBED_PANE_TRAILING_COMPONENT, accionesBarra);
 
-        JPanel barraPestana = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        etiquetaPestana = new JLabel("Editor — Sin título", FabricaComponentes.icono(Feather.FILE_TEXT), SwingConstants.LEFT);
-        etiquetaPestana.setIconTextGap(7);
-        etiquetaPestana.setFont(TemaUi.FUENTE_UI_BOLD);
-        etiquetaPestana.setBorder(BorderFactory.createEmptyBorder(8, 14, 8, 14));
-        barraPestana.add(etiquetaPestana);
+        pestanas.addChangeListener(e -> notificarCambioPestana());
+        pestanas.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (SwingUtilities.isMiddleMouseButton(e)) {
+                    int idx = pestanas.indexAtLocation(e.getX(), e.getY());
+                    if (idx >= 0) cerrarPestana(idx);
+                }
+            }
+        });
 
-        JPanel cabecera = new JPanel(new BorderLayout());
-        cabecera.add(barraPestana, BorderLayout.NORTH);
-        cabecera.add(barraBusqueda, BorderLayout.SOUTH);
-        add(cabecera, BorderLayout.NORTH);
-
-        JScrollPane scroll = FabricaComponentes.scrollLimpio(areaCodigo);
-        scroll.setRowHeaderView(numeroLinea);
-        add(scroll, BorderLayout.CENTER);
-
-        AtajosEditor.instalar(
-                areaCodigo,
-                undoManager,
-                barraBusqueda,
-                delta -> cambiarTamanoFuente(tamanoFuente + delta),
-                () -> cambiarTamanoFuente(TAMANO_BASE)
-        );
+        add(pestanas, BorderLayout.CENTER);
+        agregarPestana(null, "");
     }
 
-    private void cambiarTamanoFuente(int nuevoTamano) {
-        tamanoFuente = Math.max(TAMANO_MIN, Math.min(TAMANO_MAX, nuevoTamano));
-        Font nuevaFuente = new Font(Font.MONOSPACED, Font.PLAIN, tamanoFuente);
-        areaCodigo.setFont(nuevaFuente);
-        numeroLinea.actualizarFuente(nuevaFuente);
-    }
-
-    private void notificarCursor() {
-        if (alMoverCursor == null) return;
-        try {
-            int pos = areaCodigo.getCaretPosition();
-            int linea = areaCodigo.getLineOfOffset(pos);
-            int columna = pos - areaCodigo.getLineStartOffset(linea);
-            alMoverCursor.accept(linea + 1, columna + 1);
-        } catch (BadLocationException ignored) {
+    public int buscarIndiceArchivo(File archivo) {
+        if (archivo == null) return -1;
+        for (int i = 0; i < pestanas.getTabCount(); i++) {
+            PestanaEditor p = getPestana(i);
+            if (p != null && p.coincideCon(archivo)) {
+                return i;
+            }
         }
+        return -1;
+    }
+
+    public boolean enfocarSiAbierto(File archivo) {
+        int idx = buscarIndiceArchivo(archivo);
+        if (idx < 0) return false;
+        pestanas.setSelectedIndex(idx);
+        PestanaEditor activa = getPestana(idx);
+        if (activa != null) activa.enfocar();
+        return true;
+    }
+
+    public void abrirArchivo(File archivo, String contenido) {
+        if (enfocarSiAbierto(archivo)) return;
+
+        if (pestanas.getTabCount() == 1) {
+            PestanaEditor unica = getPestana(0);
+            if (unica != null && unica.esVaciaSinTitulo()) {
+                unica.setArchivo(archivo);
+                unica.setCodigo(contenido);
+                actualizarTituloPestana(0);
+                notificarCambioPestana();
+                unica.enfocar();
+                return;
+            }
+        }
+        agregarPestana(archivo, contenido);
+    }
+
+    public void nuevaPestana() {
+        agregarPestana(null, "");
+    }
+
+    public void cerrarPestanaActiva() {
+        int idx = pestanas.getSelectedIndex();
+        if (idx >= 0) cerrarPestana(idx);
+    }
+
+    public void cerrarPestana(int indice) {
+        cerrarPestana(indice, true);
+    }
+
+    public void cerrarPestana(int indice, boolean confirmarSiModificado) {
+        if (indice < 0 || indice >= pestanas.getTabCount()) return;
+        PestanaEditor p = getPestana(indice);
+        if (p == null) return;
+
+        if (confirmarSiModificado && p.isModificado()) {
+            String nombre = (p.getArchivo() != null) ? p.getArchivo().getName() : "Sin título";
+            int opcion = JOptionPane.showConfirmDialog(
+                    this,
+                    "'" + nombre + "' tiene cambios sin guardar.\n¿Cerrar pestaña de todos modos?",
+                    "Cambios sin guardar",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.WARNING_MESSAGE
+            );
+            if (opcion != JOptionPane.YES_OPTION) return;
+        }
+
+        if (pestanas.getTabCount() == 1) {
+            p.setArchivo(null);
+            p.setCodigo("");
+            actualizarTituloPestana(0);
+            notificarCambioPestana();
+            p.enfocar();
+            return;
+        }
+
+        pestanas.removeTabAt(indice);
+        PestanaEditor nuevaActiva = getPestanaActiva();
+        if (nuevaActiva != null) nuevaActiva.enfocar();
+    }
+
+    public void limpiarPestanaActiva() {
+        PestanaEditor activa = getPestanaActiva();
+        if (activa == null) return;
+        activa.setArchivo(null);
+        activa.setCodigo("");
+        actualizarTituloPestana(pestanas.getSelectedIndex());
+        notificarCambioPestana();
+    }
+
+    public File getArchivoActual() {
+        PestanaEditor activa = getPestanaActiva();
+        return activa != null ? activa.getArchivo() : null;
+    }
+
+    public void setArchivoActual(File archivo) {
+        PestanaEditor activa = getPestanaActiva();
+        if (activa == null) return;
+        activa.setArchivo(archivo);
+        actualizarTituloPestana(pestanas.getSelectedIndex());
+        notificarCambioPestana();
+    }
+
+    public void marcarGuardadoActual() {
+        PestanaEditor activa = getPestanaActiva();
+        if (activa == null) return;
+        activa.marcarGuardado();
+        actualizarTituloPestana(pestanas.getSelectedIndex());
+    }
+
+    public String getCodigo() {
+        PestanaEditor activa = getPestanaActiva();
+        return activa != null ? activa.getCodigo() : "";
+    }
+
+    public void setCodigo(String texto) {
+        PestanaEditor activa = getPestanaActiva();
+        if (activa != null) activa.setCodigo(texto);
+    }
+
+    public int getCantidadPestanas() {
+        return pestanas.getTabCount();
+    }
+
+    public int getIndicePestanaActiva() {
+        return pestanas.getSelectedIndex();
     }
 
     public void setAlMoverCursor(BiConsumer<Integer, Integer> listener) {
         this.alMoverCursor = listener;
-        notificarCursor();
+        PestanaEditor activa = getPestanaActiva();
+        if (activa != null) activa.notificarCursor();
     }
 
-    public String getCodigo() {
-        return areaCodigo.getText();
+    public void setAlCambiarArchivoActivo(Consumer<File> listener) {
+        this.alCambiarArchivoActivo = listener;
     }
 
-    public void setCodigo(String texto) {
-        areaCodigo.setText(texto != null ? texto : "");
-        areaCodigo.setCaretPosition(0);
-        undoManager.discardAllEdits();
-        notificarCursor();
+    public void setAlMinimizar(Runnable alMinimizar) {
+        this.alMinimizar = alMinimizar;
     }
 
-    public void setNombreArchivo(String nombre) {
-        etiquetaPestana.setText("Editor — " + nombre);
+    private void agregarPestana(File archivo, String contenido) {
+        PestanaEditor nueva = new PestanaEditor(archivo);
+        nueva.setAlMoverCursor((ln, col) -> {
+            if (alMoverCursor != null && nueva == getPestanaActiva()) {
+                alMoverCursor.accept(ln, col);
+            }
+        });
+        nueva.setAlCambiarModificado(() -> {
+            int idx = pestanas.indexOfComponent(nueva);
+            if (idx >= 0) actualizarTituloPestana(idx);
+        });
+        nueva.setCodigo(contenido);
+
+        pestanas.addTab(nueva.getTituloPestana(), FabricaComponentes.icono(Feather.FILE_TEXT), nueva, nueva.getTooltipRuta());
+        int idx = pestanas.getTabCount() - 1;
+        pestanas.setSelectedIndex(idx);
+        nueva.enfocar();
+    }
+
+    private void actualizarTituloPestana(int indice) {
+        if (indice < 0 || indice >= pestanas.getTabCount()) return;
+        PestanaEditor p = getPestana(indice);
+        if (p == null) return;
+        pestanas.setTitleAt(indice, p.getTituloPestana());
+        pestanas.setToolTipTextAt(indice, p.getTooltipRuta());
+    }
+
+    private void notificarCambioPestana() {
+        PestanaEditor activa = getPestanaActiva();
+        if (activa != null) {
+            activa.notificarCursor();
+        }
+        if (alCambiarArchivoActivo != null) {
+            alCambiarArchivoActivo.accept(activa != null ? activa.getArchivo() : null);
+        }
+    }
+
+    private PestanaEditor getPestanaActiva() {
+        int idx = pestanas.getSelectedIndex();
+        return idx >= 0 ? getPestana(idx) : null;
+    }
+
+    private PestanaEditor getPestana(int indice) {
+        Component c = pestanas.getComponentAt(indice);
+        return (c instanceof PestanaEditor p) ? p : null;
     }
 }

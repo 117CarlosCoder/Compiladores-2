@@ -5,7 +5,6 @@ import com.compiladores.ui.barra.BarraSuperior;
 import com.compiladores.ui.editor.PanelEditor;
 import com.compiladores.ui.explorador.PanelExplorador;
 import com.compiladores.ui.tema.TemaUi;
-import lombok.Getter;
 
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
@@ -22,28 +21,36 @@ public class GestorArchivosUi {
     private final BarraSuperior barraSuperior;
     private final PanelExplorador panelExplorador;
     private final BarraEstado barraEstado;
+    private final Runnable alAsegurarEditorVisible;
 
-    @Getter
-    private File archivoActual;
-
-    public GestorArchivosUi(Component padre, PanelEditor panelEditor, BarraSuperior barraSuperior, PanelExplorador panelExplorador, BarraEstado barraEstado) {
+    public GestorArchivosUi(Component padre, PanelEditor panelEditor, BarraSuperior barraSuperior,
+                            PanelExplorador panelExplorador, BarraEstado barraEstado,
+                            Runnable alAsegurarEditorVisible) {
         this.padre = padre;
         this.panelEditor = panelEditor;
         this.barraSuperior = barraSuperior;
         this.panelExplorador = panelExplorador;
         this.barraEstado = barraEstado;
+        this.alAsegurarEditorVisible = alAsegurarEditorVisible;
     }
 
-    public void limpiarArchivoActual() {
-        this.archivoActual = null;
+    public File getArchivoActual() {
+        return panelEditor.getArchivoActual();
     }
 
     public void cargarArchivo(File archivo) {
+        if (archivo == null) return;
+        if (alAsegurarEditorVisible != null) alAsegurarEditorVisible.run();
+
+        if (panelEditor.enfocarSiAbierto(archivo)) {
+            barraSuperior.seleccionarLenguajePorExtension(archivo.getName());
+            barraEstado.setEstado("Pestaña activa: " + archivo.getName(), null);
+            return;
+        }
+
         try {
             String contenido = Files.readString(archivo.toPath(), StandardCharsets.UTF_8);
-            archivoActual = archivo;
-            panelEditor.setCodigo(contenido);
-            panelEditor.setNombreArchivo(archivo.getName());
+            panelEditor.abrirArchivo(archivo, contenido);
             barraSuperior.seleccionarLenguajePorExtension(archivo.getName());
             barraEstado.setEstado("Abierto: " + archivo.getName(), null);
         } catch (IOException ex) {
@@ -52,20 +59,21 @@ public class GestorArchivosUi {
     }
 
     public void guardarArchivo() {
-        if (archivoActual == null) {
+        File actual = panelEditor.getArchivoActual();
+        if (actual == null) {
             guardarArchivoComo();
             return;
         }
-        escribirArchivoActual();
+        escribirArchivo(actual);
     }
 
     public void guardarArchivoComo() {
         JFileChooser fc = selectorCodigo("Guardar archivo como");
         if (fc.showSaveDialog(padre) != JFileChooser.APPROVE_OPTION) return;
-        archivoActual = fc.getSelectedFile();
-        panelEditor.setNombreArchivo(archivoActual.getName());
-        barraSuperior.seleccionarLenguajePorExtension(archivoActual.getName());
-        escribirArchivoActual();
+        File destino = fc.getSelectedFile();
+        panelEditor.setArchivoActual(destino);
+        barraSuperior.seleccionarLenguajePorExtension(destino.getName());
+        escribirArchivo(destino);
     }
 
     public void abrirArchivoDialogo() {
@@ -122,10 +130,11 @@ public class GestorArchivosUi {
         DialogosArchivo.mostrarAviso(padre, "Próxima fase", accion + " estará disponible en la siguiente fase.");
     }
 
-    private void escribirArchivoActual() {
+    private void escribirArchivo(File archivo) {
         try {
-            Files.writeString(archivoActual.toPath(), panelEditor.getCodigo(), StandardCharsets.UTF_8);
-            barraEstado.setEstado("Guardado: " + archivoActual.getName(), TemaUi.VERDE_ACENTO);
+            Files.writeString(archivo.toPath(), panelEditor.getCodigo(), StandardCharsets.UTF_8);
+            panelEditor.marcarGuardadoActual();
+            barraEstado.setEstado("Guardado: " + archivo.getName(), TemaUi.VERDE_ACENTO);
         } catch (IOException ex) {
             barraEstado.setEstado("Error al guardar: " + ex.getMessage(), TemaUi.ROJO_DESTRUCTIVO);
         }

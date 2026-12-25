@@ -13,7 +13,6 @@ import com.compiladores.ui.explorador.MenuContextualExplorador;
 import com.compiladores.ui.explorador.PanelExplorador;
 import com.compiladores.ui.tema.TemaUi;
 import com.compiladores.ui.util.AtajosUi;
-import com.compiladores.ui.util.FabricaComponentes;
 
 import javax.swing.*;
 import java.awt.*;
@@ -21,17 +20,20 @@ import java.io.File;
 
 public class VentanaPrincipal extends JFrame {
 
+    private static final String TITULO_BASE = "Compiladores 2 — Entorno de Compilación";
+
     private final BarraSuperior barraSuperior;
     private final PanelExplorador panelExplorador;
     private final PanelEditor panelEditor;
     private final PanelInferior panelInferior;
     private final BarraEstado barraEstado;
+    private final GestorPanelesUi gestorPaneles;
     private final GestorArchivosUi gestorArchivos;
     private final Compilador compilador = new Compilador();
     private String ultimaTraza = "Compila un archivo para ver la traza paso a paso del análisis semántico.";
 
     public VentanaPrincipal() {
-        super("Compiladores 2 — Entorno de Compilación");
+        super(TITULO_BASE);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setSize(1340, 780);
         setMinimumSize(new Dimension(1020, 580));
@@ -49,6 +51,20 @@ public class VentanaPrincipal extends JFrame {
                 () -> gestorArchivos().avisoPendiente("Exportar AST (.svg)")
         );
 
+        panelExplorador = new PanelExplorador(
+                archivo -> gestorArchivos().cargarArchivo(archivo),
+                new MenuContextualExplorador.AccionesExplorador(
+                        () -> gestorArchivos().nuevoArchivoEnExplorador(),
+                        () -> gestorArchivos().nuevaCarpetaEnExplorador(),
+                        () -> gestorArchivos().renombrarEnExplorador(),
+                        () -> gestorArchivos().eliminarEnExplorador(),
+                        () -> gestorArchivos().avisoPendiente("Descargar carpeta en ZIP"),
+                        () -> gestorArchivos().avisoPendiente("Abrir en explorador del sistema")
+                )
+        );
+
+        gestorPaneles = new GestorPanelesUi(panelExplorador, panelEditor, panelInferior);
+
         barraSuperior = new BarraSuperior(new BarraSuperior.AccionesBarra(
                 this::compilar,
                 () -> gestorArchivos().avisoPendiente("Detener ejecución"),
@@ -62,32 +78,42 @@ public class VentanaPrincipal extends JFrame {
                 () -> DialogoReportes.mostrarTabla(this, "Tabla de Símbolos", panelInferior.getModeloSimbolos()),
                 () -> DialogoReportes.mostrarTabla(this, "Catálogo de Tipos", panelInferior.getModeloTipos()),
                 () -> DialogoReportes.mostrarTabla(this, "Reporte de Errores", panelInferior.getModeloErrores()),
-                () -> DialogoReportes.mostrarTexto(this, "Traza del Análisis Semántico", ultimaTraza)
+                () -> DialogoReportes.mostrarTexto(this, "Traza del Análisis Semántico", ultimaTraza),
+                gestorPaneles::setExploradorVisible,
+                gestorPaneles::setEditorVisible,
+                gestorPaneles::setConsolaVisible
         ));
 
-        panelExplorador = new PanelExplorador(
-                archivo -> gestorArchivos().cargarArchivo(archivo),
-                new MenuContextualExplorador.AccionesExplorador(
-                        () -> gestorArchivos().nuevoArchivoEnExplorador(),
-                        () -> gestorArchivos().nuevaCarpetaEnExplorador(),
-                        () -> gestorArchivos().renombrarEnExplorador(),
-                        () -> gestorArchivos().eliminarEnExplorador(),
-                        () -> gestorArchivos().avisoPendiente("Descargar carpeta en ZIP"),
-                        () -> gestorArchivos().avisoPendiente("Abrir en explorador del sistema")
-                )
+        panelExplorador.setAlMinimizar(() -> gestorPaneles.setExploradorVisible(false));
+        panelEditor.setAlMinimizar(() -> gestorPaneles.setEditorVisible(false));
+        panelInferior.setAlMinimizar(() -> gestorPaneles.setConsolaVisible(false));
+
+        gestorPaneles.setAlCambiarVisibilidad(() -> barraSuperior.actualizarEstadoPaneles(
+                gestorPaneles.isExploradorVisible(),
+                gestorPaneles.isEditorVisible(),
+                gestorPaneles.isConsolaVisible()
+        ));
+
+        panelEditor.setAlCambiarArchivoActivo(this::sincronizarArchivoActivo);
+
+        gestorArchivos = new GestorArchivosUi(
+                this, panelEditor, barraSuperior, panelExplorador, barraEstado,
+                () -> gestorPaneles.setEditorVisible(true)
         );
 
-        gestorArchivos = new GestorArchivosUi(this, panelEditor, barraSuperior, panelExplorador, barraEstado);
-
-        JSplitPane splitDerecho = FabricaComponentes.divisor(JSplitPane.VERTICAL_SPLIT, panelEditor, panelInferior, 440, 0.65);
-        JSplitPane splitPrincipal = FabricaComponentes.divisor(JSplitPane.HORIZONTAL_SPLIT, panelExplorador, splitDerecho, 240, 0.0);
-
         add(barraSuperior, BorderLayout.NORTH);
-        add(splitPrincipal, BorderLayout.CENTER);
+        add(gestorPaneles.getContenedor(), BorderLayout.CENTER);
         add(barraEstado, BorderLayout.SOUTH);
 
-        AtajosUi.registrar(getRootPane(), JComponent.WHEN_IN_FOCUSED_WINDOW, "compilar", this::compilar, "ctrl ENTER");
-        AtajosUi.registrar(getRootPane(), JComponent.WHEN_IN_FOCUSED_WINDOW, "guardar", gestorArchivos::guardarArchivo, "ctrl S");
+        JRootPane root = getRootPane();
+        int global = JComponent.WHEN_IN_FOCUSED_WINDOW;
+        AtajosUi.registrar(root, global, "compilar", this::compilar, "ctrl ENTER");
+        AtajosUi.registrar(root, global, "guardar", gestorArchivos::guardarArchivo, "ctrl S");
+        AtajosUi.registrar(root, global, "nuevaPestana", this::nuevaPestana, "ctrl N");
+        AtajosUi.registrar(root, global, "cerrarPestana", panelEditor::cerrarPestanaActiva, "ctrl W");
+        AtajosUi.registrar(root, global, "toggleExplorador", gestorPaneles::alternarExplorador, "ctrl B");
+        AtajosUi.registrar(root, global, "toggleEditor", gestorPaneles::alternarEditor, "ctrl E");
+        AtajosUi.registrar(root, global, "toggleConsola", gestorPaneles::alternarConsola, "ctrl J");
 
         File carpetaEjemplos = new File("ejemplos");
         if (carpetaEjemplos.exists() && carpetaEjemplos.isDirectory()) {
@@ -97,6 +123,20 @@ public class VentanaPrincipal extends JFrame {
 
     private GestorArchivosUi gestorArchivos() {
         return gestorArchivos;
+    }
+
+    private void nuevaPestana() {
+        gestorPaneles.setEditorVisible(true);
+        panelEditor.nuevaPestana();
+    }
+
+    private void sincronizarArchivoActivo(File archivo) {
+        if (archivo != null) {
+            barraSuperior.seleccionarLenguajePorExtension(archivo.getName());
+            setTitle(archivo.getName() + " — " + TITULO_BASE);
+        } else {
+            setTitle(TITULO_BASE);
+        }
     }
 
     private void compilar() {
@@ -114,9 +154,11 @@ public class VentanaPrincipal extends JFrame {
 
         ResultadoCompilacion res = compilador.compilar(codigo, lenguaje, nombre, carpetaArchivo, carpetaRaiz);
         ultimaTraza = res.trazaSemantica();
+        gestorPaneles.setConsolaVisible(true);
         panelInferior.mostrarConsola(res.salidaConsola());
         panelInferior.mostrarErrores(res.errores());
         panelInferior.mostrarSimbolos(res.simbolos());
+        panelInferior.mostrarTipos(res.tipos());
 
         if (res.exito()) {
             panelInferior.irAConsola();
@@ -128,10 +170,8 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private void limpiar() {
-        panelEditor.setCodigo("");
-        panelEditor.setNombreArchivo("Sin título");
+        panelEditor.limpiarPestanaActiva();
         panelInferior.limpiar();
-        gestorArchivos.limpiarArchivoActual();
         ultimaTraza = "Compila un archivo para ver la traza paso a paso del análisis semántico.";
         barraEstado.setEstado("Listo.", null);
     }
