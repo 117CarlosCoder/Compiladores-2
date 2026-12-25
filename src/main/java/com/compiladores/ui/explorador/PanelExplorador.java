@@ -22,6 +22,7 @@ public class PanelExplorador extends JPanel {
     private final JTree arbol;
     @Getter
     private File carpetaRaiz;
+    private Runnable alMinimizar;
 
     public PanelExplorador(Consumer<File> alSeleccionarArchivo, MenuContextualExplorador.AccionesExplorador acciones) {
         super(new BorderLayout());
@@ -29,8 +30,8 @@ public class PanelExplorador extends JPanel {
         JPanel cabecera = new JPanel(new BorderLayout());
         cabecera.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 6));
 
-        JLabel titulo = new JLabel("EXPLORADOR");
-        titulo.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 11));
+        JLabel titulo = new JLabel("Explorador");
+        titulo.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
         titulo.setEnabled(false);
 
         JPanel botonesMini = new JPanel(new FlowLayout(FlowLayout.RIGHT, 2, 0));
@@ -38,6 +39,9 @@ public class PanelExplorador extends JPanel {
         botonesMini.add(FabricaComponentes.botonIcono("Nuevo archivo", Feather.FILE_PLUS, acciones.alNuevoArchivo()));
         botonesMini.add(FabricaComponentes.botonIcono("Nueva carpeta", Feather.FOLDER_PLUS, acciones.alNuevaCarpeta()));
         botonesMini.add(FabricaComponentes.botonIcono("Recargar carpeta", Feather.REFRESH_CW, this::recargar));
+        botonesMini.add(FabricaComponentes.botonIcono("Minimizar explorador (Ctrl+B)", Feather.CHEVRONS_LEFT, () -> {
+            if (alMinimizar != null) alMinimizar.run();
+        }));
 
         cabecera.add(titulo, BorderLayout.WEST);
         cabecera.add(botonesMini, BorderLayout.EAST);
@@ -58,7 +62,18 @@ public class PanelExplorador extends JPanel {
 
         arbol.addMouseListener(new MouseAdapter() {
             @Override
-            public void mousePressed(MouseEvent e) { mostrarMenuSiPopup(e); }
+            public void mousePressed(MouseEvent e) {
+                mostrarMenuSiPopup(e);
+                if (SwingUtilities.isLeftMouseButton(e) && !e.isPopupTrigger()) {
+                    TreePath path = arbol.getPathForLocation(e.getX(), e.getY());
+                    if (path != null && path.equals(arbol.getSelectionPath())) {
+                        File f = extraerArchivo(path.getLastPathComponent());
+                        if (f != null && f.isFile() && alSeleccionarArchivo != null) {
+                            alSeleccionarArchivo.accept(f);
+                        }
+                    }
+                }
+            }
 
             @Override
             public void mouseReleased(MouseEvent e) { mostrarMenuSiPopup(e); }
@@ -79,6 +94,10 @@ public class PanelExplorador extends JPanel {
         add(FabricaComponentes.scrollLimpio(arbol), BorderLayout.CENTER);
     }
 
+    public void setAlMinimizar(Runnable alMinimizar) {
+        this.alMinimizar = alMinimizar;
+    }
+
     public void cargarCarpeta(File carpeta) {
         if (carpeta == null || !carpeta.exists() || !carpeta.isDirectory()) return;
         this.carpetaRaiz = carpeta;
@@ -93,8 +112,11 @@ public class PanelExplorador extends JPanel {
     }
 
     public File getArchivoSeleccionado() {
-        Object ultimo = arbol.getLastSelectedPathComponent();
-        if (ultimo instanceof DefaultMutableTreeNode nodo && nodo.getUserObject() instanceof NodoArchivo(File archivo)) {
+        return extraerArchivo(arbol.getLastSelectedPathComponent());
+    }
+
+    private File extraerArchivo(Object componente) {
+        if (componente instanceof DefaultMutableTreeNode nodo && nodo.getUserObject() instanceof NodoArchivo(File archivo)) {
             return archivo;
         }
         return null;

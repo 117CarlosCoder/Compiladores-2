@@ -1,6 +1,7 @@
 package com.compiladores.ui.barra;
 
 import com.compiladores.ui.tema.TemaUi;
+import com.formdev.flatlaf.FlatClientProperties;
 
 import javax.swing.*;
 import java.awt.*;
@@ -12,16 +13,20 @@ public class BarraEstado extends JPanel {
 
     public BarraEstado() {
         super(new BorderLayout());
-        setBorder(BorderFactory.createEmptyBorder(6, 14, 6, 14));
+        putClientProperty(FlatClientProperties.STYLE, "border: 1,0,0,0,$Component.borderColor");
 
-        etiquetaEstado = new JLabel("Listo.");
+        JPanel interior = new JPanel(new BorderLayout());
+        interior.setOpaque(false);
+        interior.setBorder(BorderFactory.createEmptyBorder(5, 12, 5, 12));
+
+        etiquetaEstado = new JLabel("Listo");
         etiquetaEstado.setFont(TemaUi.FUENTE_UI);
 
         etiquetaPosicion = new JLabel("Ln 1, Col 1");
         etiquetaPosicion.setFont(TemaUi.FUENTE_UI);
         etiquetaPosicion.setEnabled(false);
 
-        JLabel atajo = new JLabel("Ctrl+Enter = Compilar");
+        JLabel atajo = new JLabel("Ctrl+B/E/J Paneles  ·  Ctrl+Enter Compilar");
         atajo.setFont(TemaUi.FUENTE_UI);
         atajo.setEnabled(false);
 
@@ -30,8 +35,9 @@ public class BarraEstado extends JPanel {
         derecha.add(etiquetaPosicion);
         derecha.add(atajo);
 
-        add(etiquetaEstado, BorderLayout.WEST);
-        add(derecha, BorderLayout.EAST);
+        interior.add(etiquetaEstado, BorderLayout.WEST);
+        interior.add(derecha, BorderLayout.EAST);
+        add(interior, BorderLayout.CENTER);
     }
 
     public void setEstado(String mensaje, Color color) {

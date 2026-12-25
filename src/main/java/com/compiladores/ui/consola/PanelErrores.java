@@ -13,7 +13,7 @@ import java.util.List;
 public class PanelErrores extends JPanel {
 
     private static final String[] COLUMNAS = {
-            "Tipo", "Archivo", "Línea", "Columna", "Descripción"
+            "#", "Tipo", "Archivo", "Línea", "Columna", "Descripción"
     };
 
     private final DefaultTableModel modelo;
@@ -21,14 +21,18 @@ public class PanelErrores extends JPanel {
     public PanelErrores() {
         super(new BorderLayout());
         modelo = FabricaComponentes.modeloTablaSoloLectura(COLUMNAS);
-        add(FabricaComponentes.scrollLimpio(FabricaComponentes.tabla(modelo)), BorderLayout.CENTER);
+        JTable tabla = FabricaComponentes.tabla(modelo);
+        tabla.getColumnModel().getColumn(0).setMaxWidth(55);
+        add(FabricaComponentes.scrollLimpio(tabla), BorderLayout.CENTER);
     }
 
     public void mostrar(List<ErrorCompilacion> errores) {
         modelo.setRowCount(0);
         if (errores == null) return;
-        for (ErrorCompilacion e : errores) {
+        for (int i = 0; i < errores.size(); i++) {
+            ErrorCompilacion e = errores.get(i);
             modelo.addRow(new Object[]{
+                    i + 1,
                     e.tipo(),
                     e.archivo() != null ? e.archivo() : "-",
                     e.linea() > 0 ? e.linea() : "-",
