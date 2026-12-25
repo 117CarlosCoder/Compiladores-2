@@ -1,9 +1,11 @@
 package com.compiladores.ui.consola;
 
 import com.compiladores.semantico.tabla.Simbolo;
+import com.compiladores.semantico.tipos.EntradaTipo;
 import com.compiladores.servicio.modelo.ErrorCompilacion;
 import com.compiladores.ui.tema.TemaUi;
 import com.compiladores.ui.util.FabricaComponentes;
+import com.formdev.flatlaf.FlatClientProperties;
 import org.kordamp.ikonli.feather.Feather;
 
 import javax.swing.*;
@@ -26,6 +28,7 @@ public class PanelInferior extends JPanel {
     private final PanelCodigoC3D panelC3D;
     private final PanelAssembler panelAssembler;
     private final PanelAstVisual panelAst;
+    private Runnable alMinimizar;
 
     public PanelInferior(Runnable alExportarC, Runnable alExportarAsm,
                          Runnable alExportarDot, Runnable alExportarSvg) {
@@ -33,6 +36,16 @@ public class PanelInferior extends JPanel {
 
         pestanas = new JTabbedPane();
         pestanas.setFont(TemaUi.FUENTE_UI_BOLD);
+        pestanas.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
+        pestanas.putClientProperty(FlatClientProperties.TABBED_PANE_SCROLL_BUTTONS_POLICY,
+                FlatClientProperties.TABBED_PANE_POLICY_AS_NEEDED);
+
+        JPanel accionesBarra = new JPanel(new FlowLayout(FlowLayout.RIGHT, 2, 2));
+        accionesBarra.setOpaque(false);
+        accionesBarra.add(FabricaComponentes.botonIcono("Minimizar consola (Ctrl+J)", Feather.CHEVRON_DOWN, () -> {
+            if (alMinimizar != null) alMinimizar.run();
+        }));
+        pestanas.putClientProperty(FlatClientProperties.TABBED_PANE_TRAILING_COMPONENT, accionesBarra);
 
         panelConsola = new PanelConsola();
         panelSimbolos = new PanelTablaSimbolos();
@@ -63,17 +76,24 @@ public class PanelInferior extends JPanel {
 
     public void mostrarSimbolos(List<Simbolo> simbolos) {
         panelSimbolos.mostrar(simbolos);
-        panelTipos.mostrarDesdeSimbolos(simbolos);
+    }
+
+    public void mostrarTipos(List<EntradaTipo> tipos) {
+        panelTipos.mostrar(tipos);
     }
 
     public void limpiar() {
         panelConsola.limpiar();
         panelSimbolos.limpiar();
-        panelTipos.cargarPrimitivos();
+        panelTipos.limpiar();
         panelErrores.limpiar();
         panelC3D.limpiar();
         panelAssembler.limpiar();
         panelAst.limpiar();
+    }
+
+    public void setAlMinimizar(Runnable alMinimizar) {
+        this.alMinimizar = alMinimizar;
     }
 
     public void irAConsola() { pestanas.setSelectedIndex(TAB_CONSOLA); }

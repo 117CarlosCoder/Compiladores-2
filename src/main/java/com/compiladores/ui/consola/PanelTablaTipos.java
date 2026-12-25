@@ -1,8 +1,6 @@
 package com.compiladores.ui.consola;
 
-import com.compiladores.semantico.tabla.CategoriaSimbolo;
-import com.compiladores.semantico.tabla.Simbolo;
-import com.compiladores.semantico.tipos.TipoBase;
+import com.compiladores.semantico.tipos.EntradaTipo;
 import com.compiladores.ui.util.FabricaComponentes;
 
 import javax.swing.*;
@@ -13,7 +11,7 @@ import java.util.List;
 public class PanelTablaTipos extends JPanel {
 
     private static final String[] COLUMNAS = {
-            "Tipo", "Categoría", "Equivalencias / Origen", "Archivo", "Línea"
+            "ID", "Nombre", "Tipo Base", "Padre", "Dimensión", "Mínimo", "Máximo", "Ámbito"
     };
 
     private final DefaultTableModel modelo;
@@ -21,33 +19,30 @@ public class PanelTablaTipos extends JPanel {
     public PanelTablaTipos() {
         super(new BorderLayout());
         modelo = FabricaComponentes.modeloTablaSoloLectura(COLUMNAS);
-        cargarPrimitivos();
-        add(FabricaComponentes.scrollLimpio(FabricaComponentes.tabla(modelo)), BorderLayout.CENTER);
+        JTable tabla = FabricaComponentes.tabla(modelo);
+        tabla.getColumnModel().getColumn(0).setMaxWidth(55);
+        add(FabricaComponentes.scrollLimpio(tabla), BorderLayout.CENTER);
     }
 
-    public void cargarPrimitivos() {
+    public void mostrar(List<EntradaTipo> tipos) {
         modelo.setRowCount(0);
-        for (TipoBase tipo : TipoBase.values()) {
-            if (tipo.isPrimitivo()) {
-                modelo.addRow(new Object[]{tipo.name(), "PRIMITIVO", tipo.getEquivalencias(), "Sistema", "-"});
-            }
+        if (tipos == null) return;
+        for (EntradaTipo t : tipos) {
+            modelo.addRow(new Object[]{
+                    t.getId(),
+                    t.getNombre(),
+                    t.textoO(t.getTipoBaseId()),
+                    t.textoO(t.getPadreId()),
+                    t.textoO(t.getDimension()),
+                    t.textoO(t.getMinimo()),
+                    t.textoO(t.getMaximo()),
+                    t.getAmbito()
+            });
         }
     }
 
-    public void mostrarDesdeSimbolos(List<Simbolo> simbolos) {
-        cargarPrimitivos();
-        if (simbolos == null) return;
-        for (Simbolo s : simbolos) {
-            if (s.getCategoria() == CategoriaSimbolo.CLASE || s.getCategoria() == CategoriaSimbolo.ESTRUCTURA) {
-                modelo.addRow(new Object[]{
-                        s.getNombre(),
-                        s.getCategoria().name(),
-                        s.getCategoria() == CategoriaSimbolo.CLASE ? "Clase (Zetariano)" : "Estructura (Y?)",
-                        s.getArchivo() != null ? s.getArchivo() : "-",
-                        s.getLinea()
-                });
-            }
-        }
+    public void limpiar() {
+        modelo.setRowCount(0);
     }
 
     public DefaultTableModel getModelo() {
