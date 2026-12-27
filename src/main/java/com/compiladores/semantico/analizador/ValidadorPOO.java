@@ -259,7 +259,7 @@ public final class ValidadorPOO {
     }
 
     private static String normalizarVisibilidad(String vis) {
-        if (vis == null || vis.isBlank()) return "default";
+        if (vis == null || vis.isBlank()) return "public";
         return switch (vis.toLowerCase()) {
             case "public", "publico" -> "public";
             case "protected", "protegido" -> "protected";
