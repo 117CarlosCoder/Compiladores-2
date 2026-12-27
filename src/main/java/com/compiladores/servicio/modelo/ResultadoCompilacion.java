@@ -1,5 +1,7 @@
 package com.compiladores.servicio.modelo;
 
+import com.compiladores.cuartetas.Cuarteta;
+import com.compiladores.graphviz.DatosGrafoAst;
 import com.compiladores.semantico.tabla.Simbolo;
 import com.compiladores.semantico.tipos.EntradaTipo;
 
@@ -12,6 +14,8 @@ public record ResultadoCompilacion(
         List<Simbolo> simbolos,
         List<EntradaTipo> tipos,
         String resumenEstado,
-        String trazaSemantica
+        String trazaSemantica,
+        List<Cuarteta> cuartetas,
+        DatosGrafoAst datosAst
 ) {
 }

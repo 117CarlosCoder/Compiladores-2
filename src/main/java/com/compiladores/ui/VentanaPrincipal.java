@@ -15,8 +15,11 @@ import com.compiladores.ui.tema.TemaUi;
 import com.compiladores.ui.util.AtajosUi;
 
 import javax.swing.*;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
 import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 
 public class VentanaPrincipal extends JFrame {
 
@@ -47,8 +50,8 @@ public class VentanaPrincipal extends JFrame {
         panelInferior = new PanelInferior(
                 () -> gestorArchivos().avisoPendiente("Exportar Código C3D (.c)"),
                 () -> gestorArchivos().avisoPendiente("Exportar Assembler RISC-V (.s)"),
-                () -> gestorArchivos().avisoPendiente("Exportar AST (.dot)"),
-                () -> gestorArchivos().avisoPendiente("Exportar AST (.svg)")
+                this::exportarDot,
+                this::exportarSvg
         );
 
         panelExplorador = new PanelExplorador(
@@ -159,6 +162,8 @@ public class VentanaPrincipal extends JFrame {
         panelInferior.mostrarErrores(res.errores());
         panelInferior.mostrarSimbolos(res.simbolos());
         panelInferior.mostrarTipos(res.tipos());
+        panelInferior.mostrarCuartetas(res.cuartetas());
+        panelInferior.mostrarAst(res.datosAst());
 
         if (res.exito()) {
             panelInferior.irAConsola();
@@ -174,5 +179,41 @@ public class VentanaPrincipal extends JFrame {
         panelInferior.limpiar();
         ultimaTraza = "Compila un archivo para ver la traza paso a paso del análisis semántico.";
         barraEstado.setEstado("Listo.", null);
+    }
+
+    private void exportarDot() {
+        String dot = panelInferior.getDotAstActual();
+        if (dot == null || dot.isBlank()) {
+            barraEstado.setEstado("Compila un archivo primero para exportar el .dot.", TemaUi.colorDestructivo());
+            return;
+        }
+        guardarArchivoTexto("Exportar AST (.dot)", "ast.dot", "Graphviz DOT (*.dot)", "dot", dot);
+    }
+
+    private void exportarSvg() {
+        String svg = panelInferior.getSvgAstActual();
+        if (svg == null || svg.isBlank()) {
+            barraEstado.setEstado("Compila un archivo primero para exportar el .svg.", TemaUi.colorDestructivo());
+            return;
+        }
+        guardarArchivoTexto("Exportar AST (.svg)", "ast.svg", "Imagen Vectorial SVG (*.svg)", "svg", svg);
+    }
+
+    private void guardarArchivoTexto(String titulo, String nombreSugerido, String descFiltro, String ext, String contenido) {
+        JFileChooser fc = new JFileChooser(".");
+        fc.setDialogTitle(titulo);
+        fc.setSelectedFile(new File(nombreSugerido));
+        fc.setFileFilter(new FileNameExtensionFilter(descFiltro, ext));
+        if (fc.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
+        File destino = fc.getSelectedFile();
+        if (!destino.getName().toLowerCase().endsWith("." + ext)) {
+            destino = new File(destino.getParentFile(), destino.getName() + "." + ext);
+        }
+        try {
+            Files.writeString(destino.toPath(), contenido, StandardCharsets.UTF_8);
+            barraEstado.setEstado("Exportado: " + destino.getName(), TemaUi.VERDE_ACENTO);
+        } catch (Exception ex) {
+            barraEstado.setEstado("Error al exportar: " + ex.getMessage(), TemaUi.colorDestructivo());
+        }
     }
 }

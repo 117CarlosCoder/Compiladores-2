@@ -1,5 +1,7 @@
 package com.compiladores.ui.consola;
 
+import com.compiladores.cuartetas.Cuarteta;
+import com.compiladores.graphviz.DatosGrafoAst;
 import com.compiladores.semantico.tabla.Simbolo;
 import com.compiladores.semantico.tipos.EntradaTipo;
 import com.compiladores.servicio.modelo.ErrorCompilacion;
@@ -19,12 +21,14 @@ public class PanelInferior extends JPanel {
     private static final int TAB_SIMBOLOS = 1;
     private static final int TAB_TIPOS = 2;
     private static final int TAB_ERRORES = 3;
+    private static final int TAB_CUARTETAS = 4;
 
     private final JTabbedPane pestanas;
     private final PanelConsola panelConsola;
     private final PanelTablaSimbolos panelSimbolos;
     private final PanelTablaTipos panelTipos;
     private final PanelErrores panelErrores;
+    private final PanelCuartetas panelCuartetas;
     private final PanelCodigoC3D panelC3D;
     private final PanelAssembler panelAssembler;
     private final PanelAstVisual panelAst;
@@ -51,6 +55,7 @@ public class PanelInferior extends JPanel {
         panelSimbolos = new PanelTablaSimbolos();
         panelTipos = new PanelTablaTipos();
         panelErrores = new PanelErrores();
+        panelCuartetas = new PanelCuartetas();
         panelC3D = new PanelCodigoC3D(alExportarC);
         panelAssembler = new PanelAssembler(alExportarAsm);
         panelAst = new PanelAstVisual(alExportarDot, alExportarSvg);
@@ -59,6 +64,7 @@ public class PanelInferior extends JPanel {
         pestanas.addTab("Tabla de Símbolos", FabricaComponentes.icono(Feather.LIST), panelSimbolos);
         pestanas.addTab("Tabla de Tipos", FabricaComponentes.icono(Feather.TAG), panelTipos);
         pestanas.addTab("Errores", FabricaComponentes.icono(Feather.ALERT_TRIANGLE), panelErrores);
+        pestanas.addTab("Cuartetas", FabricaComponentes.icono(Feather.LAYERS), panelCuartetas);
         pestanas.addTab("Código C3D (C)", FabricaComponentes.icono(Feather.CODE), panelC3D);
         pestanas.addTab("Assembler RISC-V (.s)", FabricaComponentes.icono(Feather.CPU), panelAssembler);
         pestanas.addTab("AST / ParseTree", FabricaComponentes.icono(Feather.GIT_BRANCH), panelAst);
@@ -82,11 +88,28 @@ public class PanelInferior extends JPanel {
         panelTipos.mostrar(tipos);
     }
 
+    public void mostrarCuartetas(List<Cuarteta> cuartetas) {
+        panelCuartetas.mostrar(cuartetas);
+    }
+
+    public void mostrarAst(DatosGrafoAst datosAst) {
+        panelAst.mostrarDatos(datosAst);
+    }
+
+    public String getDotAstActual() {
+        return panelAst.getDotActual();
+    }
+
+    public String getSvgAstActual() {
+        return panelAst.getSvgActual();
+    }
+
     public void limpiar() {
         panelConsola.limpiar();
         panelSimbolos.limpiar();
         panelTipos.limpiar();
         panelErrores.limpiar();
+        panelCuartetas.limpiar();
         panelC3D.limpiar();
         panelAssembler.limpiar();
         panelAst.limpiar();
@@ -100,8 +123,10 @@ public class PanelInferior extends JPanel {
     public void irASimbolos() { pestanas.setSelectedIndex(TAB_SIMBOLOS); }
     public void irATipos() { pestanas.setSelectedIndex(TAB_TIPOS); }
     public void irAErrores() { pestanas.setSelectedIndex(TAB_ERRORES); }
+    public void irACuartetas() { pestanas.setSelectedIndex(TAB_CUARTETAS); }
 
     public DefaultTableModel getModeloSimbolos() { return panelSimbolos.getModelo(); }
     public DefaultTableModel getModeloTipos() { return panelTipos.getModelo(); }
     public DefaultTableModel getModeloErrores() { return panelErrores.getModelo(); }
+    public DefaultTableModel getModeloCuartetas() { return panelCuartetas.getModelo(); }
 }

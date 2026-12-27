@@ -1,6 +1,9 @@
 package com.compiladores.servicio;
 
 import com.compiladores.ast.ProyectoAST;
+import com.compiladores.cuartetas.Cuarteta;
+import com.compiladores.cuartetas.GeneradorCuartetas;
+import com.compiladores.graphviz.DatosGrafoAst;
 import com.compiladores.semantico.analizador.AnalizadorSemantico;
 import com.compiladores.semantico.constructor.ConstructorTablaSimbolos;
 import com.compiladores.semantico.tabla.AsignadorPosiciones;
@@ -51,22 +54,26 @@ public class Compilador {
             consola.append("[OK] Tabla de tipos construida (").append(tipos.size()).append(" tipo(s))\n");
             consola.append("[OK] Tabla de símbolos construida (").append(simbolos.size()).append(" símbolo(s))\n");
 
+            DatosGrafoAst datosAst = new DatosGrafoAst(proyecto, carga.arbolesSintacticos());
+
             if (errores.isEmpty()) {
+                List<Cuarteta> cuartetas = new GeneradorCuartetas().generar(proyecto, tabla);
+                consola.append("[OK] Cuartetas generadas (").append(cuartetas.size()).append(" cuarteta(s))\n");
                 consola.append("\n[FIN] Compilación finalizada sin errores.");
                 return new ResultadoCompilacion(true, consola.toString(), errores, simbolos, tipos,
-                        "Compilación exitosa — " + simbolos.size() + " símbolo(s)",
-                        traza);
+                        "Compilación exitosa — " + simbolos.size() + " símbolo(s), " + cuartetas.size() + " cuarteta(s)",
+                        traza, cuartetas, datosAst);
             }
 
             ordenarErrores(errores, proyecto);
             consola.append("\n[ERROR] Se detectaron ").append(errores.size()).append(" error(es) semántico(s):\n");
             for (ErrorCompilacion err : errores) consola.append("  ").append(err).append("\n");
-            return new ResultadoCompilacion(false, consola.toString(), errores, simbolos, tipos, "Errores semánticos (" + errores.size() + ")", traza);
+            return new ResultadoCompilacion(false, consola.toString(), errores, simbolos, tipos, "Errores semánticos (" + errores.size() + ")", traza, Collections.emptyList(), datosAst);
         } else {
             ordenarErrores(errores, proyecto);
             consola.append("[ERROR] Se detectaron ").append(errores.size()).append(" error(es):\n");
             for (ErrorCompilacion err : errores) consola.append("  ").append(err).append("\n");
-            return new ResultadoCompilacion(false, consola.toString(), errores, Collections.emptyList(), Collections.emptyList(), "Errores detectados (" + errores.size() + ")", "");
+            return new ResultadoCompilacion(false, consola.toString(), errores, Collections.emptyList(), Collections.emptyList(), "Errores detectados (" + errores.size() + ")", "", Collections.emptyList(), null);
         }
     }
 
