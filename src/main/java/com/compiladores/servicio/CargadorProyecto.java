@@ -14,6 +14,7 @@ import com.compiladores.yParser;
 import com.compiladores.zetarianoLexer;
 import com.compiladores.zetarianoParser;
 import org.antlr.v4.runtime.*;
+import org.antlr.v4.runtime.tree.ParseTree;
 
 import java.io.File;
 import java.io.IOException;
@@ -31,15 +32,16 @@ import java.util.Set;
 
 public class CargadorProyecto {
 
-    public record ResultadoCarga(ProyectoAST proyecto, int totalTokens) {
+    public record ResultadoCarga(ProyectoAST proyecto, int totalTokens, Map<String, ParseTree> arbolesSintacticos) {
     }
 
     public ResultadoCarga cargar(String codigo, Lenguaje lenguaje, String nombreArchivo, File carpetaArchivo, File carpetaRaiz, List<ErrorCompilacion> errores) {
         int[] totalTokens = {0};
+        Map<String, ParseTree> arboles = new LinkedHashMap<>();
 
-        Programa principal = parsearArchivo(codigo, lenguaje, nombreArchivo, errores, totalTokens);
+        Programa principal = parsearArchivo(codigo, lenguaje, nombreArchivo, arboles, errores, totalTokens);
         if (principal == null || !errores.isEmpty()) {
-            return new ResultadoCarga(null, totalTokens[0]);
+            return new ResultadoCarga(null, totalTokens[0], arboles);
         }
 
         File raizEfectiva = deducirRaizProyecto(principal, carpetaArchivo, carpetaRaiz);
@@ -54,18 +56,18 @@ public class CargadorProyecto {
         }
 
         cargarImportsRecursivo(principal, nombreArchivo, carpetaArchivo, raizEfectiva,
-                programasImportados, archivosProcesados, errores, totalTokens);
+                programasImportados, arboles, archivosProcesados, errores, totalTokens);
 
-        return new ResultadoCarga(new ProyectoAST(nombreArchivo, principal, programasImportados), totalTokens[0]);
+        return new ResultadoCarga(new ProyectoAST(nombreArchivo, principal, programasImportados), totalTokens[0], arboles);
     }
 
     private void cargarImportsRecursivo(Programa origen, String nombreOrigen, File carpetaArchivo, File carpetaRaiz,
-                                        Map<String, Programa> programasImportados, Set<Path> procesados,
-                                        List<ErrorCompilacion> errores, int[] totalTokens) {
+                                        Map<String, Programa> programasImportados, Map<String, ParseTree> arboles,
+                                        Set<Path> procesados, List<ErrorCompilacion> errores, int[] totalTokens) {
         for (String rutaImport : origen.getImports()) {
             if (rutaImport.endsWith(".*")) {
                 cargarImportComodin(rutaImport, nombreOrigen, carpetaArchivo, carpetaRaiz,
-                        programasImportados, procesados, errores, totalTokens);
+                        programasImportados, arboles, procesados, errores, totalTokens);
                 continue;
             }
 
@@ -81,13 +83,13 @@ public class CargadorProyecto {
                 continue;
             }
             cargarArchivoImportado(archivoImport, rutaRelativa, rutaImport, nombreOrigen,
-                    carpetaArchivo, carpetaRaiz, programasImportados, procesados, errores, totalTokens);
+                    carpetaArchivo, carpetaRaiz, programasImportados, arboles, procesados, errores, totalTokens);
         }
     }
 
     private void cargarImportComodin(String rutaImport, String nombreOrigen, File carpetaArchivo, File carpetaRaiz,
-                                     Map<String, Programa> programasImportados, Set<Path> procesados,
-                                     List<ErrorCompilacion> errores, int[] totalTokens) {
+                                     Map<String, Programa> programasImportados, Map<String, ParseTree> arboles,
+                                     Set<Path> procesados, List<ErrorCompilacion> errores, int[] totalTokens) {
         String paquete = rutaImport.substring(0, rutaImport.length() - 2);
         String carpetaRelativa = paquete.replace('.', '/');
         File directorio = resolverDirectorioImport(carpetaRelativa, carpetaArchivo, carpetaRaiz);
@@ -103,14 +105,14 @@ public class CargadorProyecto {
         for (File f : archivos) {
             String rutaRel = carpetaRelativa + "/" + f.getName();
             cargarArchivoImportado(f, rutaRel, rutaImport, nombreOrigen,
-                    carpetaArchivo, carpetaRaiz, programasImportados, procesados, errores, totalTokens);
+                    carpetaArchivo, carpetaRaiz, programasImportados, arboles, procesados, errores, totalTokens);
         }
     }
 
     private void cargarArchivoImportado(File archivoImport, String rutaRelativa, String rutaImportOriginal,
                                         String nombreOrigen, File carpetaArchivo, File carpetaRaiz,
-                                        Map<String, Programa> programasImportados, Set<Path> procesados,
-                                        List<ErrorCompilacion> errores, int[] totalTokens) {
+                                        Map<String, Programa> programasImportados, Map<String, ParseTree> arboles,
+                                        Set<Path> procesados, List<ErrorCompilacion> errores, int[] totalTokens) {
         if (!procesados.add(normalizar(archivoImport))) return;
 
         Lenguaje langImport = Lenguaje.desdeExtension(archivoImport.getName());
@@ -121,12 +123,12 @@ public class CargadorProyecto {
 
         try {
             String codigoImport = Files.readString(archivoImport.toPath(), StandardCharsets.UTF_8);
-            Programa importado = parsearArchivo(codigoImport, langImport, rutaRelativa, errores, totalTokens);
+            Programa importado = parsearArchivo(codigoImport, langImport, rutaRelativa, arboles, errores, totalTokens);
             if (importado != null) {
                 programasImportados.put(rutaRelativa, importado);
                 if (!importado.getImports().isEmpty()) {
                     cargarImportsRecursivo(importado, rutaRelativa, archivoImport.getParentFile(), carpetaRaiz,
-                            programasImportados, procesados, errores, totalTokens);
+                            programasImportados, arboles, procesados, errores, totalTokens);
                 }
             }
         } catch (IOException ex) {
@@ -138,7 +140,8 @@ public class CargadorProyecto {
         errores.add(new ErrorCompilacion(ErrorCompilacion.TIPO_IMPORT, archivo, 0, 0, mensaje));
     }
 
-    private Programa parsearArchivo(String codigo, Lenguaje lenguaje, String nombreArchivo, List<ErrorCompilacion> errores, int[] totalTokens) {
+    private Programa parsearArchivo(String codigo, Lenguaje lenguaje, String nombreArchivo,
+                                    Map<String, ParseTree> arboles, List<ErrorCompilacion> errores, int[] totalTokens) {
         if (lenguaje == null) {
             errores.add(new ErrorCompilacion(ErrorCompilacion.TIPO_SISTEMA, nombreArchivo, 0, 0, "Lenguaje no especificado."));
             return null;
@@ -152,15 +155,27 @@ public class CargadorProyecto {
         Programa ast = switch (lenguaje) {
             case PIG_LATIN -> {
                 var arbol = configurarErrores(new piglatinParser(tokens), registradorErrores).programa();
-                yield (errores.size() == erroresAntes) ? (Programa) new ConstructorAstPigLatin().visit(arbol) : null;
+                if (errores.size() == erroresAntes) {
+                    arboles.put(nombreArchivo, arbol);
+                    yield (Programa) new ConstructorAstPigLatin().visit(arbol);
+                }
+                yield null;
             }
             case ZETARIANO -> {
                 var arbol = configurarErrores(new zetarianoParser(tokens), registradorErrores).programa();
-                yield (errores.size() == erroresAntes) ? (Programa) new ConstructorAstZetariano().visit(arbol) : null;
+                if (errores.size() == erroresAntes) {
+                    arboles.put(nombreArchivo, arbol);
+                    yield (Programa) new ConstructorAstZetariano().visit(arbol);
+                }
+                yield null;
             }
             case Y -> {
                 var arbol = configurarErrores(new yParser(tokens), registradorErrores).programa();
-                yield (errores.size() == erroresAntes) ? (Programa) new ConstructorAstY().visit(arbol) : null;
+                if (errores.size() == erroresAntes) {
+                    arboles.put(nombreArchivo, arbol);
+                    yield (Programa) new ConstructorAstY().visit(arbol);
+                }
+                yield null;
             }
         };
 

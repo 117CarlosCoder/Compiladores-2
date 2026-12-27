@@ -75,6 +75,24 @@
       <groupId>guru.nidi</groupId>
       <artifactId>graphviz-java</artifactId>
       <version>0.18.1</version>
+      <exclusions>
+        <exclusion>
+          <groupId>guru.nidi.com.eclipsesource</groupId>
+          <artifactId>j2v8_linux_x86_64</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.graalvm.polyglot</groupId>
+      <artifactId>js</artifactId>
+      <version>24.1.2</version>
+      <type>pom</type>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-nop</artifactId>
+      <version>1.7.36</version>
+      <scope>runtime</scope>
     </dependency>
   </dependencies>
 
