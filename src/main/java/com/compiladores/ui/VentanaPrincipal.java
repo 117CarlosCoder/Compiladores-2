@@ -17,6 +17,8 @@ import com.compiladores.ui.util.AtajosUi;
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -32,6 +34,7 @@ public class VentanaPrincipal extends JFrame {
     private final BarraEstado barraEstado;
     private final GestorPanelesUi gestorPaneles;
     private final GestorArchivosUi gestorArchivos;
+    private final GestorEjecucionC gestorEjecucionC;
     private final Compilador compilador = new Compilador();
     private String ultimaTraza = "Compila un archivo para ver la traza paso a paso del análisis semántico.";
 
@@ -48,7 +51,8 @@ public class VentanaPrincipal extends JFrame {
         panelEditor.setAlMoverCursor(barraEstado::setPosicionCursor);
 
         panelInferior = new PanelInferior(
-                () -> gestorArchivos().avisoPendiente("Exportar Código C3D (.c)"),
+                this::ejecutarC,
+                this::exportarC,
                 () -> gestorArchivos().avisoPendiente("Exportar Assembler RISC-V (.s)"),
                 this::exportarDot,
                 this::exportarSvg
@@ -67,10 +71,11 @@ public class VentanaPrincipal extends JFrame {
         );
 
         gestorPaneles = new GestorPanelesUi(panelExplorador, panelEditor, panelInferior);
+        gestorEjecucionC = new GestorEjecucionC(panelInferior, barraEstado, () -> gestorPaneles.setConsolaVisible(true));
 
         barraSuperior = new BarraSuperior(new BarraSuperior.AccionesBarra(
                 this::compilar,
-                () -> gestorArchivos().avisoPendiente("Detener ejecución"),
+                gestorEjecucionC::detener,
                 this::limpiar,
                 () -> gestorArchivos().nuevoProyectoDialogo(),
                 () -> gestorArchivos().abrirArchivoDialogo(),
@@ -98,6 +103,8 @@ public class VentanaPrincipal extends JFrame {
         ));
 
         panelEditor.setAlCambiarArchivoActivo(this::sincronizarArchivoActivo);
+        barraSuperior.setAlCambiarLenguaje(panelEditor::setLenguajeActivo);
+        panelEditor.setLenguajeActivo(barraSuperior.getLenguajeSeleccionado());
 
         gestorArchivos = new GestorArchivosUi(
                 this, panelEditor, barraSuperior, panelExplorador, barraEstado,
@@ -122,6 +129,13 @@ public class VentanaPrincipal extends JFrame {
         if (carpetaEjemplos.exists() && carpetaEjemplos.isDirectory()) {
             panelExplorador.cargarCarpeta(carpetaEjemplos);
         }
+
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                gestorEjecucionC.detenerSiActivo();
+            }
+        });
     }
 
     private GestorArchivosUi gestorArchivos() {
@@ -155,6 +169,7 @@ public class VentanaPrincipal extends JFrame {
         File carpetaArchivo = archivoActual != null ? archivoActual.getParentFile() : null;
         File carpetaRaiz = panelExplorador.getCarpetaRaiz();
 
+        gestorEjecucionC.detenerSiActivo();
         ResultadoCompilacion res = compilador.compilar(codigo, lenguaje, nombre, carpetaArchivo, carpetaRaiz);
         ultimaTraza = res.trazaSemantica();
         gestorPaneles.setConsolaVisible(true);
@@ -163,6 +178,7 @@ public class VentanaPrincipal extends JFrame {
         panelInferior.mostrarSimbolos(res.simbolos());
         panelInferior.mostrarTipos(res.tipos());
         panelInferior.mostrarCuartetas(res.cuartetas());
+        panelInferior.mostrarCodigoC3D(res.codigoC3D());
         panelInferior.mostrarAst(res.datosAst());
 
         if (res.exito()) {
@@ -174,7 +190,21 @@ public class VentanaPrincipal extends JFrame {
         }
     }
 
+    private void ejecutarC() {
+        gestorEjecucionC.ejecutar(panelInferior.getCodigoC3DActual());
+    }
+
+    private void exportarC() {
+        String codigoC = panelInferior.getCodigoC3DActual();
+        if (codigoC == null || codigoC.isBlank()) {
+            barraEstado.setEstado("Compila un archivo sin errores primero para exportar el .c.", TemaUi.colorDestructivo());
+            return;
+        }
+        guardarArchivoTexto("Exportar Código C3D (.c)", "programa_c3d.c", "Código Fuente C (*.c)", "c", codigoC);
+    }
+
     private void limpiar() {
+        gestorEjecucionC.detenerSiActivo();
         panelEditor.limpiarPestanaActiva();
         panelInferior.limpiar();
         ultimaTraza = "Compila un archivo para ver la traza paso a paso del análisis semántico.";

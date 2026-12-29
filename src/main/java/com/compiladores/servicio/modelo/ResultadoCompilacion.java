@@ -16,6 +16,7 @@ public record ResultadoCompilacion(
         String resumenEstado,
         String trazaSemantica,
         List<Cuarteta> cuartetas,
+        String codigoC3D,
         DatosGrafoAst datosAst
 ) {
 }
