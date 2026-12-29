@@ -1,4 +1,4 @@
-package com.compiladores.cuartetas;
+package com.compiladores.cuartetas.modelo;
 
 import com.compiladores.semantico.analizador.VerificadorTipos;
 import com.compiladores.semantico.tabla.Simbolo;

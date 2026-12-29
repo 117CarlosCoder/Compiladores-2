@@ -1,7 +1,9 @@
-package com.compiladores.c3d;
+package com.compiladores.c3d.emisores;
 
-import com.compiladores.cuartetas.Cuarteta;
-import com.compiladores.cuartetas.Operando;
+import com.compiladores.c3d.base.ContextoC3D;
+import com.compiladores.c3d.base.PilaFuncion;
+import com.compiladores.cuartetas.modelo.Cuarteta;
+import com.compiladores.cuartetas.modelo.Operando;
 
 import java.util.ArrayList;
 import java.util.List;

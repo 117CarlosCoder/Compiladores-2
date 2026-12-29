@@ -1,6 +1,6 @@
 package com.compiladores.ui;
 
-import com.compiladores.c3d.EjecutorC;
+import com.compiladores.c3d.ejecucion.EjecutorC;
 import com.compiladores.ui.barra.BarraEstado;
 import com.compiladores.ui.consola.PanelInferior;
 import com.compiladores.ui.tema.TemaUi;
@@ -25,7 +25,10 @@ public class GestorEjecucionC {
         this.panelInferior = panelInferior;
         this.barraEstado = barraEstado;
         this.alMostrarConsola = alMostrarConsola;
-        this.panelInferior.setAlEnviarEntradaConsola(this::enviarEntrada);
+    }
+
+    public boolean estaActivo() {
+        return procesoActivo != null;
     }
 
     public void ejecutar(String codigoC) {
@@ -73,7 +76,7 @@ public class GestorEjecucionC {
         }
     }
 
-    private void enviarEntrada(String linea) {
+    public void enviarEntrada(String linea) {
         EjecutorC.ProcesoC actual = procesoActivo;
         if (actual == null) return;
         try {

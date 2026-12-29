@@ -1,4 +1,4 @@
-package com.compiladores.cuartetas;
+package com.compiladores.cuartetas.generadores;
 
 import com.compiladores.ast.Expresion;
 import com.compiladores.ast.Instruccion;
@@ -8,6 +8,10 @@ import com.compiladores.ast.expresiones.Identificador;
 import com.compiladores.ast.expresiones.ListaValores;
 import com.compiladores.ast.expresiones.NuevoObjeto;
 import com.compiladores.ast.instrucciones.*;
+import com.compiladores.cuartetas.base.ConsultaSimbolosCuartetas;
+import com.compiladores.cuartetas.base.ContextoCuartetas;
+import com.compiladores.cuartetas.modelo.OpCuarteta;
+import com.compiladores.cuartetas.modelo.Operando;
 import com.compiladores.semantico.analizador.ReglasOperadores;
 import com.compiladores.semantico.tabla.Ambito;
 import com.compiladores.semantico.tabla.Simbolo;

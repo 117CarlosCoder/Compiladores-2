@@ -1,4 +1,4 @@
-package com.compiladores.cuartetas;
+package com.compiladores.cuartetas.modelo;
 
 import lombok.Getter;
 

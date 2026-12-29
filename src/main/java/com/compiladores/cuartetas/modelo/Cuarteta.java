@@ -1,4 +1,4 @@
-package com.compiladores.cuartetas;
+package com.compiladores.cuartetas.modelo;
 
 public record Cuarteta(
         OpCuarteta op,

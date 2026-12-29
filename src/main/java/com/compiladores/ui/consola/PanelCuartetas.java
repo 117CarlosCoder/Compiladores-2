@@ -1,6 +1,6 @@
 package com.compiladores.ui.consola;
 
-import com.compiladores.cuartetas.Cuarteta;
+import com.compiladores.cuartetas.modelo.Cuarteta;
 import com.compiladores.ui.tema.TemaUi;
 import com.compiladores.ui.util.FabricaComponentes;
 import lombok.Getter;

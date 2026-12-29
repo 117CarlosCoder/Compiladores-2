@@ -1,6 +1,6 @@
-package com.compiladores.c3d;
+package com.compiladores.c3d.base;
 
-import com.compiladores.cuartetas.Operando;
+import com.compiladores.cuartetas.modelo.Operando;
 import com.compiladores.semantico.tabla.TablaSimbolos;
 import com.compiladores.semantico.tipos.Tipo;
 import com.compiladores.semantico.tipos.TipoBase;

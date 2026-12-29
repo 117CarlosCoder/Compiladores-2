@@ -1,8 +1,8 @@
-package com.compiladores.c3d;
+package com.compiladores.c3d.base;
 
-import com.compiladores.cuartetas.Cuarteta;
-import com.compiladores.cuartetas.OpCuarteta;
-import com.compiladores.cuartetas.Operando;
+import com.compiladores.cuartetas.modelo.Cuarteta;
+import com.compiladores.cuartetas.modelo.OpCuarteta;
+import com.compiladores.cuartetas.modelo.Operando;
 import com.compiladores.semantico.tabla.Ambito;
 import com.compiladores.semantico.tabla.CategoriaSimbolo;
 import com.compiladores.semantico.tabla.Simbolo;
@@ -183,7 +183,7 @@ public final class AnalizadorPilaC3D {
         }
     }
 
-    private static Ambito buscarAmbitoFuncion(Simbolo symFunc, TablaSimbolos tabla) {
+    public static Ambito buscarAmbitoFuncion(Simbolo symFunc, TablaSimbolos tabla) {
         String prefijo = switch (symFunc.getCategoria()) {
             case CONSTRUCTOR -> "constructor:";
             case METODO -> "method:";

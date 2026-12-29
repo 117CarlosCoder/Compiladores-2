@@ -1,4 +1,4 @@
-package com.compiladores.c3d;
+package com.compiladores.c3d.ejecucion;
 
 import lombok.Getter;
 

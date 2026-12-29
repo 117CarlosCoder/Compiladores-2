@@ -1,5 +1,6 @@
-package com.compiladores.cuartetas;
+package com.compiladores.cuartetas.base;
 
+import com.compiladores.cuartetas.modelo.Operando;
 import com.compiladores.semantico.tabla.Ambito;
 import com.compiladores.semantico.tabla.CategoriaSimbolo;
 import com.compiladores.semantico.tabla.Simbolo;

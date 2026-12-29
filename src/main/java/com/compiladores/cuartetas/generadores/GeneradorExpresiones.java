@@ -1,7 +1,11 @@
-package com.compiladores.cuartetas;
+package com.compiladores.cuartetas.generadores;
 
 import com.compiladores.ast.Expresion;
 import com.compiladores.ast.expresiones.*;
+import com.compiladores.cuartetas.base.ConsultaSimbolosCuartetas;
+import com.compiladores.cuartetas.base.ContextoCuartetas;
+import com.compiladores.cuartetas.modelo.OpCuarteta;
+import com.compiladores.cuartetas.modelo.Operando;
 import com.compiladores.semantico.analizador.ReglasOperadores;
 import com.compiladores.semantico.analizador.VerificadorTipos;
 import com.compiladores.semantico.tipos.Tipo;

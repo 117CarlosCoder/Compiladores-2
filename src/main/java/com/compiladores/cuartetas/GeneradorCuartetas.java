@@ -5,6 +5,14 @@ import com.compiladores.ast.Instruccion;
 import com.compiladores.ast.ProyectoAST;
 import com.compiladores.ast.expresiones.Identificador;
 import com.compiladores.ast.instrucciones.*;
+import com.compiladores.cuartetas.base.ConsultaSimbolosCuartetas;
+import com.compiladores.cuartetas.base.ContextoCuartetas;
+import com.compiladores.cuartetas.generadores.GeneradorControlFlujo;
+import com.compiladores.cuartetas.generadores.GeneradorDeclaraciones;
+import com.compiladores.cuartetas.generadores.GeneradorExpresiones;
+import com.compiladores.cuartetas.modelo.Cuarteta;
+import com.compiladores.cuartetas.modelo.OpCuarteta;
+import com.compiladores.cuartetas.modelo.Operando;
 import com.compiladores.semantico.constructor.FabricaSimbolos;
 import com.compiladores.semantico.tabla.TablaSimbolos;
 
@@ -63,7 +71,7 @@ public class GeneradorCuartetas {
         ctx.emitir(OpCuarteta.ENDPROC, mainProc, null, null);
     }
 
-    void generarInstruccion(Instruccion inst) {
+    public void generarInstruccion(Instruccion inst) {
         if (inst == null) return;
         switch (inst) {
             case DeclaracionVariable dv   -> declGen.generarVariable(dv);

@@ -1,7 +1,11 @@
-package com.compiladores.cuartetas;
+package com.compiladores.cuartetas.generadores;
 
 import com.compiladores.ast.Instruccion;
 import com.compiladores.ast.instrucciones.*;
+import com.compiladores.cuartetas.GeneradorCuartetas;
+import com.compiladores.cuartetas.base.ContextoCuartetas;
+import com.compiladores.cuartetas.modelo.OpCuarteta;
+import com.compiladores.cuartetas.modelo.Operando;
 
 import java.util.ArrayList;
 import java.util.List;

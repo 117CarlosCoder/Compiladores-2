@@ -1,6 +1,9 @@
-package com.compiladores.cuartetas;
+package com.compiladores.cuartetas.base;
 
 import com.compiladores.ast.NodoAST;
+import com.compiladores.cuartetas.modelo.Cuarteta;
+import com.compiladores.cuartetas.modelo.OpCuarteta;
+import com.compiladores.cuartetas.modelo.Operando;
 import com.compiladores.semantico.tabla.Ambito;
 import com.compiladores.semantico.tabla.TablaSimbolos;
 import com.compiladores.semantico.tipos.JerarquiaTipos;

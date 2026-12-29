@@ -1,4 +1,4 @@
-package com.compiladores.c3d;
+package com.compiladores.c3d.base;
 
 import com.compiladores.semantico.tabla.CategoriaSimbolo;
 import com.compiladores.semantico.tabla.Simbolo;

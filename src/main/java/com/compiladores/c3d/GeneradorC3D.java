@@ -1,7 +1,15 @@
 package com.compiladores.c3d;
 
-import com.compiladores.cuartetas.Cuarteta;
-import com.compiladores.cuartetas.Operando;
+import com.compiladores.c3d.base.AnalizadorPilaC3D;
+import com.compiladores.c3d.base.ContextoC3D;
+import com.compiladores.c3d.base.PilaFuncion;
+import com.compiladores.c3d.emisores.EmisorEntradaSalidaC3D;
+import com.compiladores.c3d.emisores.EmisorExpresionesC3D;
+import com.compiladores.c3d.emisores.EmisorHeapC3D;
+import com.compiladores.c3d.emisores.EmisorLlamadasC3D;
+import com.compiladores.c3d.etiquetas.EtiquetasCadenasC3D;
+import com.compiladores.cuartetas.modelo.Cuarteta;
+import com.compiladores.cuartetas.modelo.Operando;
 import com.compiladores.semantico.tabla.TablaSimbolos;
 
 import java.util.ArrayList;

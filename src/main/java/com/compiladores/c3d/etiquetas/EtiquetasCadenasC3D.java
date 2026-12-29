@@ -1,4 +1,6 @@
-package com.compiladores.c3d;
+package com.compiladores.c3d.etiquetas;
+
+import com.compiladores.c3d.base.ContextoC3D;
 
 import java.util.List;
 import java.util.Map;
