@@ -192,10 +192,30 @@ public class AnalizadorSemantico {
         ctx.enSubrutina(tipoEsperado, false, () -> ctx.enAmbito(fn, () -> {
             analizarInstruccionesDe(fn.getAmbito());
             if (!VACIO.equals(tipoEsperado) && !garantizaRetorno(fn.getAmbito())) {
-                ctx.error(fn, "La función o método '" + fn.getNombre()
+                Instruccion nodoError = buscarRamaSinRetorno(fn.getAmbito(), fn);
+                ctx.error(nodoError, "La función o método '" + fn.getNombre()
                         + "' debe retornar un valor de tipo " + tipoEsperado + " en todos los caminos de ejecución");
             }
         }));
+    }
+
+    private Instruccion buscarRamaSinRetorno(Bloque bloque, Instruccion porDefecto) {
+        if (bloque == null || bloque.getInstrucciones().isEmpty()) return porDefecto;
+        Instruccion ultima = bloque.getInstrucciones().getLast();
+        if (ultima instanceof CondicionalSi si && si.getSino() != null) {
+            if (!garantizaRetorno(si.getEntonces())) {
+                return buscarRamaSinRetorno(si.getEntonces(), si);
+            }
+            for (CondicionalSi rama : si.getSinoSi()) {
+                if (!garantizaRetorno(rama.getEntonces())) {
+                    return buscarRamaSinRetorno(rama.getEntonces(), rama);
+                }
+            }
+            if (!garantizaRetorno(si.getSino())) {
+                return buscarRamaSinRetorno(si.getSino(), si.getSino());
+            }
+        }
+        return porDefecto;
     }
 
     private boolean garantizaRetorno(Instruccion inst) {
