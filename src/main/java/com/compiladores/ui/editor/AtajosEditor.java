@@ -3,7 +3,6 @@ package com.compiladores.ui.editor;
 import com.compiladores.ui.util.AtajosUi;
 
 import javax.swing.*;
-import javax.swing.text.BadLocationException;
 import javax.swing.undo.UndoManager;
 import java.util.function.IntConsumer;
 
@@ -12,7 +11,7 @@ public final class AtajosEditor {
     private AtajosEditor() {
     }
 
-    public static void instalar(JTextArea areaCodigo, UndoManager undoManager,
+    public static void instalar(AreaCodigo areaCodigo, UndoManager undoManager,
                                 BarraBusqueda barraBusqueda, IntConsumer alCambiarZoom, Runnable alResetZoom) {
         int foco = JComponent.WHEN_FOCUSED;
 
@@ -35,13 +34,10 @@ public final class AtajosEditor {
                 "ctrl 0", "ctrl NUMPAD0");
     }
 
-    private static void cortarLineaOSeleccion(JTextArea area) {
+    private static void cortarLineaOSeleccion(AreaCodigo area) {
         if (area.getSelectedText() == null) {
-            try {
-                int linea = area.getLineOfOffset(area.getCaretPosition());
-                area.select(area.getLineStartOffset(linea), area.getLineEndOffset(linea));
-            } catch (BadLocationException ignored) {
-            }
+            int linea = area.getLineaDePosicion(area.getCaretPosition());
+            area.select(area.getInicioLinea(linea), area.getFinLinea(linea));
         }
         area.cut();
     }

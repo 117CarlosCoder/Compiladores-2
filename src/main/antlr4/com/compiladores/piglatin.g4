@@ -191,15 +191,15 @@ ID
     ;
 
 COMENTARIO_LINEA
-    : '//' ~[\r\n]* -> skip
+    : '//' ~[\r\n]* -> channel(HIDDEN)
     ;
 
 COMENTARIO_BLOQUE
-    : '/*' .*? '*/' -> skip
+    : '/*' .*? '*/' -> channel(HIDDEN)
     ;
 
 COMENTARIO_NUMERAL
-    : '##' .*? '##' -> skip
+    : '##' .*? '##' -> channel(HIDDEN)
     ;
 
 

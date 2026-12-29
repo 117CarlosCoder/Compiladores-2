@@ -219,11 +219,11 @@ ID
     ;
 
 COMENTARIO_LINEA
-    : '//' ~[\r\n]* -> skip
+    : '//' ~[\r\n]* -> channel(HIDDEN)
     ;
 
 COMENTARIO_BLOQUE
-    : '/*' .*? '*/' -> skip
+    : '/*' .*? '*/' -> channel(HIDDEN)
     ;
 
 NUEVA_LINEA

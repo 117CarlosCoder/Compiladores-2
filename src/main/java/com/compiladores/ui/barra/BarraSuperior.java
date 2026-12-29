@@ -193,6 +193,15 @@ public class BarraSuperior extends JToolBar {
         return (Lenguaje) selectorLenguaje.getSelectedItem();
     }
 
+    public void setAlCambiarLenguaje(Consumer<Lenguaje> listener) {
+        selectorLenguaje.addActionListener(e -> {
+            Lenguaje seleccionado = getLenguajeSeleccionado();
+            if (listener != null && seleccionado != null) {
+                listener.accept(seleccionado);
+            }
+        });
+    }
+
     public void seleccionarLenguajePorExtension(String nombreArchivo) {
         Lenguaje detectado = Lenguaje.desdeExtension(nombreArchivo);
         if (detectado != null) {

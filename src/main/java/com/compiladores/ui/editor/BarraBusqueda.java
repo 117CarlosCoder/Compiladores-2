@@ -15,11 +15,11 @@ import java.awt.geom.Rectangle2D;
 
 public class BarraBusqueda extends JPanel {
 
-    private final JTextArea editor;
+    private final AreaCodigo editor;
     private final JTextField campoTexto;
     private final JLabel etiquetaResultado;
 
-    public BarraBusqueda(JTextArea editor) {
+    public BarraBusqueda(AreaCodigo editor) {
         super(new FlowLayout(FlowLayout.RIGHT, 6, 4));
         this.editor = editor;
         setVisible(false);
@@ -81,7 +81,7 @@ public class BarraBusqueda extends JPanel {
             return;
         }
 
-        String texto = editor.getText().toLowerCase();
+        String texto = editor.getTextoDocumento().toLowerCase();
         String objetivo = consulta.toLowerCase();
         int idx;
 

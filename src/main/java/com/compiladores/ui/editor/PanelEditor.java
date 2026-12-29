@@ -1,8 +1,10 @@
 package com.compiladores.ui.editor;
 
+import com.compiladores.servicio.Lenguaje;
 import com.compiladores.ui.tema.TemaUi;
 import com.compiladores.ui.util.FabricaComponentes;
 import com.formdev.flatlaf.FlatClientProperties;
+import lombok.Setter;
 import org.kordamp.ikonli.feather.Feather;
 
 import javax.swing.*;
@@ -16,8 +18,11 @@ import java.util.function.Consumer;
 public class PanelEditor extends JPanel {
 
     private final JTabbedPane pestanas;
+    private Lenguaje lenguajeDefecto = Lenguaje.PIG_LATIN;
     private BiConsumer<Integer, Integer> alMoverCursor;
+    @Setter
     private Consumer<File> alCambiarArchivoActivo;
+    @Setter
     private Runnable alMinimizar;
 
     public PanelEditor() {
@@ -193,16 +198,17 @@ public class PanelEditor extends JPanel {
         if (activa != null) activa.notificarCursor();
     }
 
-    public void setAlCambiarArchivoActivo(Consumer<File> listener) {
-        this.alCambiarArchivoActivo = listener;
-    }
-
-    public void setAlMinimizar(Runnable alMinimizar) {
-        this.alMinimizar = alMinimizar;
+    public void setLenguajeActivo(Lenguaje lenguaje) {
+        if (lenguaje == null) return;
+        this.lenguajeDefecto = lenguaje;
+        PestanaEditor activa = getPestanaActiva();
+        if (activa != null) {
+            activa.setLenguajeManual(lenguaje);
+        }
     }
 
     private void agregarPestana(File archivo, String contenido) {
-        PestanaEditor nueva = new PestanaEditor(archivo);
+        PestanaEditor nueva = new PestanaEditor(archivo, lenguajeDefecto);
         nueva.setAlMoverCursor((ln, col) -> {
             if (alMoverCursor != null && nueva == getPestanaActiva()) {
                 alMoverCursor.accept(ln, col);

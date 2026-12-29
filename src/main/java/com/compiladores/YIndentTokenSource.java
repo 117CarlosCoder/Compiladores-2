@@ -35,7 +35,7 @@ public class YIndentTokenSource implements TokenSource {
         }
 
         while (true) {
-            Token t = lexer.nextToken();
+            Token t = siguienteTokenVisible();
 
             // 1. Fin de archivo: cerrar línea actual y vaciar todos los bloques abiertos
             if (t.getType() == Token.EOF) {
@@ -55,10 +55,10 @@ public class YIndentTokenSource implements TokenSource {
 
                 // Saltar saltos de línea consecutivos (ej. líneas con solo comentarios)
                 Token ultimoSalto = t;
-                Token siguiente = lexer.nextToken();
+                Token siguiente = siguienteTokenVisible();
                 while (siguiente.getType() == yLexer.NUEVA_LINEA) {
                     ultimoSalto = siguiente;
-                    siguiente = lexer.nextToken();
+                    siguiente = siguienteTokenVisible();
                 }
 
                 if (siguiente.getType() == Token.EOF) {
@@ -99,6 +99,14 @@ public class YIndentTokenSource implements TokenSource {
             lineaTieneTokens = true;
             return t;
         }
+    }
+
+    private Token siguienteTokenVisible() {
+        Token t = lexer.nextToken();
+        while (t.getChannel() != Token.DEFAULT_CHANNEL) {
+            t = lexer.nextToken();
+        }
+        return t;
     }
 
     private void cerrarAlFinal(Token eof) {

@@ -1,5 +1,6 @@
 package com.compiladores.ui.editor;
 
+import com.compiladores.ui.editor.resaltado.PaletaCodigo;
 import com.compiladores.ui.tema.TemaUi;
 
 import javax.swing.*;
@@ -19,12 +20,12 @@ public class NumeroLinea extends JPanel implements DocumentListener, CaretListen
     private static final int PAD_DER = 12;
     private static final int DIGITOS_MIN = 3;
 
-    private final JTextArea editor;
+    private final AreaCodigo editor;
     private int digitosActuales = DIGITOS_MIN;
     private int ultimaLineaActiva = 0;
     private boolean actualizacionPendiente = false;
 
-    public NumeroLinea(JTextArea editor) {
+    public NumeroLinea(AreaCodigo editor) {
         this.editor = editor;
         setFont(TemaUi.FUENTE_CODIGO);
         setOpaque(true);
@@ -71,15 +72,11 @@ public class NumeroLinea extends JPanel implements DocumentListener, CaretListen
         try {
             g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
-            Color fondo = UIManager.getColor("TextArea.background");
-            if (fondo == null) fondo = getBackground();
-            g2.setColor(fondo);
+            g2.setColor(PaletaCodigo.colorFondo());
             g2.fillRect(0, 0, getWidth(), getHeight());
 
             // Línea divisoria sutil a la derecha de la canaleta
-            Color borde = UIManager.getColor("Component.borderColor");
-            if (borde == null) borde = new Color(128, 128, 128, 45);
-            g2.setColor(borde);
+            g2.setColor(PaletaCodigo.colorBordeGutter());
             g2.drawLine(getWidth() - 1, 0, getWidth() - 1, getHeight());
 
             Rectangle clip = g2.getClipBounds();
@@ -88,19 +85,19 @@ public class NumeroLinea extends JPanel implements DocumentListener, CaretListen
             Font fuenteNormal = getFont();
             Font fuenteActiva = fuenteNormal.deriveFont(Font.BOLD);
             FontMetrics fm = g2.getFontMetrics(fuenteNormal);
-            Color colorNormal = TemaUi.colorTextoSecundario();
-            Color colorActivo = TemaUi.colorTextoPrimario();
+            Color colorNormal = PaletaCodigo.colorGutterNormal();
+            Color colorActivo = PaletaCodigo.colorGutterActivo();
 
-            int totalLineas = Math.max(1, editor.getLineCount());
+            int totalLineas = editor.getCantidadLineas();
             int lineaActiva = obtenerLineaActual();
             int offsetInicio = editor.viewToModel2D(new Point(0, Math.max(0, clip.y - fm.getHeight())));
             int offsetFin = editor.viewToModel2D(new Point(0, clip.y + clip.height + fm.getHeight()));
 
-            int primeraLinea = Math.max(0, editor.getLineOfOffset(offsetInicio));
-            int ultimaLinea = Math.min(totalLineas - 1, editor.getLineOfOffset(offsetFin));
+            int primeraLinea = Math.max(0, editor.getLineaDePosicion(offsetInicio));
+            int ultimaLinea = Math.min(totalLineas - 1, editor.getLineaDePosicion(offsetFin));
 
             for (int linea = primeraLinea; linea <= ultimaLinea; linea++) {
-                int inicio = editor.getLineStartOffset(linea);
+                int inicio = editor.getInicioLinea(linea);
                 Rectangle2D r = editor.modelToView2D(inicio);
                 if (r == null) continue;
 
@@ -135,16 +132,12 @@ public class NumeroLinea extends JPanel implements DocumentListener, CaretListen
     }
 
     private int calcularDigitos() {
-        int lineas = Math.max(1, editor.getLineCount());
+        int lineas = editor.getCantidadLineas();
         return Math.max(DIGITOS_MIN, String.valueOf(lineas).length());
     }
 
     private int obtenerLineaActual() {
-        try {
-            return editor.getLineOfOffset(editor.getCaretPosition());
-        } catch (BadLocationException e) {
-            return 0;
-        }
+        return editor.getLineaDePosicion(editor.getCaretPosition());
     }
 
     @Override
@@ -159,7 +152,7 @@ public class NumeroLinea extends JPanel implements DocumentListener, CaretListen
 
     @Override
     public void changedUpdate(DocumentEvent e) {
-        programarActualizacion();
+        // Los cambios de color/estilo no cambian la cantidad de líneas
     }
 
     @Override
