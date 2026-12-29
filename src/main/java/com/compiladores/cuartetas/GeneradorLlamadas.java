@@ -34,7 +34,7 @@ public class GeneradorLlamadas {
             boolean esMetodo = elegido != null && elegido.getCategoria() == CategoriaSimbolo.METODO;
             Operando sub = (elegido != null)
                     ? consulta.subrutinaDeSimbolo(elegido)
-                    : Operando.subrutina(null, id.getNombre());
+                    : Operando.funcion(null, id.getNombre());
             if (esMetodo) {
                 ctx.emitir(OpCuarteta.PARAM, consulta.operandoThis(), null, null);
                 emitirParams(args);
@@ -47,9 +47,12 @@ public class GeneradorLlamadas {
         if (funcion instanceof AccesoAtributo acc) {
             boolean esSuper = acc.getObjeto() instanceof Identificador id && "super".equals(id.getNombre());
             Operando receptor = esSuper ? consulta.operandoThis() : exprGen.generar(acc.getObjeto());
-            Operando sub = (elegido != null)
+            Operando subBase = (elegido != null)
                     ? consulta.subrutinaDeSimbolo(elegido)
-                    : Operando.subrutina(null, acc.getAtributo());
+                    : Operando.funcion(null, acc.getAtributo());
+            Operando sub = esSuper
+                    ? Operando.metodoSuper(subBase.getSimbolo(), subBase.getTexto())
+                    : subBase;
             ctx.emitir(OpCuarteta.PARAM, receptor, null, null);
             emitirParams(args);
             return emitirCall(sub, args.size() + 1, elegido);
@@ -71,17 +74,54 @@ public class GeneradorLlamadas {
             ctx.emitir(OpCuarteta.PARAM, destino, null, null);
             emitirParams(args);
             ctx.emitir(OpCuarteta.CALL, consulta.subrutinaDeSimbolo(consElegido), Operando.entero(args.size() + 1), null);
+        } else if (args.isEmpty() && ctx.tieneConstructorAutomatico(clase)) {
+            ctx.emitir(OpCuarteta.PARAM, destino, null, null);
+            ctx.emitir(OpCuarteta.CALL, Operando.funcion(null, clase + "_" + clase), Operando.entero(1), null);
         }
         return destino;
     }
 
     public Operando generarNuevoArreglo(NuevoArreglo nuevo) {
         List<Operando> dims = evaluarArgumentos(nuevo.getDimensiones());
-        Operando tamanio = exprGen.reducirDimensionesATamano(dims);
+        Tipo tipoBase = Tipo.desdeTexto(nuevo.getTipoBase());
         Tipo tipoArr = Tipo.desdeTexto(nuevo.getTipoBase(), nuevo.getDimensiones().size());
         Operando temp = ctx.nuevoTemporal(tipoArr);
-        ctx.emitir(OpCuarteta.ARR_NEW, Operando.referencia(nuevo.getTipoBase(), Tipo.desdeTexto(nuevo.getTipoBase())), tamanio, temp);
+        asignarArregloMultidimensional(Operando.referencia(nuevo.getTipoBase(), tipoBase), dims, 0, temp);
         return temp;
+    }
+
+    public void asignarArregloMultidimensional(Operando refTipoBase, List<Operando> dims, int nivel, Operando destino) {
+        if (dims == null || dims.isEmpty()) {
+            ctx.emitir(OpCuarteta.ARR_NEW, refTipoBase, Operando.entero(0), destino);
+            return;
+        }
+        Operando tamNivel = dims.get(nivel);
+        ctx.emitir(OpCuarteta.ARR_NEW, refTipoBase, tamNivel, destino);
+        if (nivel + 1 >= dims.size()) return;
+
+        // Asignar subarreglos para dimensiones anidadas
+        Operando idx = ctx.nuevoTemporal(com.compiladores.semantico.analizador.VerificadorTipos.ENTERO);
+        Operando lCond = ctx.nuevaEtiqueta();
+        Operando lCuerpo = ctx.nuevaEtiqueta();
+        Operando lFin = ctx.nuevaEtiqueta();
+        ctx.emitir(OpCuarteta.ASIG, Operando.entero(0), null, idx);
+        ctx.emitirEtiqueta(lCond);
+        ctx.emitir(OpCuarteta.IF_MENOR, idx, tamNivel, lCuerpo);
+        ctx.emitirSalto(lFin);
+        ctx.emitirEtiqueta(lCuerpo);
+
+        Tipo subTipo = (refTipoBase.getTipo() != null)
+                ? new Tipo(refTipoBase.getTipo().getBase(), refTipoBase.getTipo().getNombreTipo(), dims.size() - nivel - 1)
+                : null;
+        Operando subArr = ctx.nuevoTemporal(subTipo);
+        asignarArregloMultidimensional(refTipoBase, dims, nivel + 1, subArr);
+        ctx.emitir(OpCuarteta.ARR_SET, subArr, idx, destino);
+
+        Operando sig = ctx.nuevoTemporal(com.compiladores.semantico.analizador.VerificadorTipos.ENTERO);
+        ctx.emitir(OpCuarteta.SUMA, idx, Operando.entero(1), sig);
+        ctx.emitir(OpCuarteta.ASIG, sig, null, idx);
+        ctx.emitirSalto(lCond);
+        ctx.emitirEtiqueta(lFin);
     }
 
     public void generarLlamadaSuper(LlamadaSuper sup) {

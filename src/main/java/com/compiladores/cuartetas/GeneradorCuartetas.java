@@ -8,6 +8,7 @@ import com.compiladores.ast.instrucciones.*;
 import com.compiladores.semantico.constructor.FabricaSimbolos;
 import com.compiladores.semantico.tabla.TablaSimbolos;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -27,6 +28,9 @@ public class GeneradorCuartetas {
         this.exprGen = new GeneradorExpresiones(ctx, consulta);
         this.declGen = new GeneradorDeclaraciones(ctx, exprGen, consulta);
         this.flujoGen = new GeneradorControlFlujo(ctx, exprGen, this);
+
+        // detectar clases sin constructor
+        registrarConstructoresAutomaticos(proyecto);
 
         for (Programa importado : proyecto.getProgramasImportados().values()) {
             generarProgramaModulo(importado);
@@ -50,7 +54,7 @@ public class GeneradorCuartetas {
 
     private void generarProgramaPrincipalPig(Programa programa) {
         ctx.setAmbitoActual(ctx.getTabla().getAmbitoGlobal());
-        Operando mainProc = Operando.subrutina(null, "main");
+        Operando mainProc = Operando.funcion(null, "main");
         ctx.emitir(OpCuarteta.PROC, mainProc, null, null);
         generarLista(programa.getGlobales());
         if (!programa.getAmbito().isEmpty()) {
@@ -119,6 +123,13 @@ public class GeneradorCuartetas {
 
     private void generarClase(DeclaracionClase dc) {
         ctx.enClase(dc.getNombre(), () -> ctx.enAmbito(dc, () -> {
+            if (dc.getConstructores().isEmpty() && ctx.tieneConstructorAutomatico(dc.getNombre())) {
+                Operando proc = Operando.funcion(null, dc.getNombre() + "_" + dc.getNombre());
+                ctx.emitir(OpCuarteta.PROC, proc, null, null);
+                emitirSuperVacioSiAplica(dc);
+                declGen.inicializarAtributosClase(dc);
+                ctx.emitir(OpCuarteta.ENDPROC, proc, null, null);
+            }
             for (Constructor cons : dc.getConstructores()) {
                 Operando proc = consulta.subrutinaConstructor(
                         dc.getNombre(), FabricaSimbolos.extraerTipos(cons.getParametros()));
@@ -142,11 +153,66 @@ public class GeneradorCuartetas {
         if (!insts.isEmpty() && insts.getFirst() instanceof LlamadaSuper sup) {
             exprGen.getLlamadasGen().generarLlamadaSuper(sup);
             indiceInicio = 1;
+        } else {
+            emitirSuperVacioSiAplica(dc);
         }
         declGen.inicializarAtributosClase(dc);
         for (int i = indiceInicio; i < insts.size(); i++) {
             generarInstruccion(insts.get(i));
         }
+    }
+
+    private void emitirSuperVacioSiAplica(DeclaracionClase dc) {
+        String padre = dc.getNombrePadre();
+        if (padre == null || padre.isBlank()) return;
+        if (!tieneConstructorVacioCallable(padre)) return;
+        Operando subPadre = consulta.subrutinaConstructor(padre, Collections.emptyList());
+        ctx.emitir(OpCuarteta.PARAM, consulta.operandoThis(), null, null);
+        ctx.emitir(OpCuarteta.CALL, subPadre, Operando.entero(1), null);
+    }
+
+    private void registrarConstructoresAutomaticos(ProyectoAST proyecto) {
+        List<DeclaracionClase> todas = new ArrayList<>();
+        for (Programa p : proyecto.getProgramasImportados().values()) recolectarClases(p, todas);
+        if (proyecto.getPrincipal() != null) recolectarClases(proyecto.getPrincipal(), todas);
+
+        // una clase hija sin constructor hereda  si su padre requiere constructor vacío
+        boolean cambio = true;
+        while (cambio) {
+            cambio = false;
+            for (DeclaracionClase dc : todas) {
+                if (!dc.getConstructores().isEmpty() || ctx.tieneConstructorAutomatico(dc.getNombre())) continue;
+                boolean necesita = tieneAtributosConValorInicial(dc)
+                        || (dc.getNombrePadre() != null && tieneConstructorVacioCallable(dc.getNombrePadre()));
+                if (necesita) {
+                    ctx.registrarConstructorAutomatico(dc.getNombre());
+                    cambio = true;
+                }
+            }
+        }
+    }
+
+    private void recolectarClases(Programa prog, List<DeclaracionClase> destino) {
+        for (Instruccion inst : prog.getGlobales()) {
+            if (inst instanceof DeclaracionClase dc) destino.add(dc);
+        }
+    }
+
+    private boolean tieneAtributosConValorInicial(DeclaracionClase dc) {
+        for (Instruccion attr : dc.getAtributos()) {
+            if (attr instanceof DeclaracionVariable dv && dv.getValorInicial() != null) return true;
+            if (attr instanceof DeclaracionArreglo da && da.getValorInicial() != null) return true;
+        }
+        return false;
+    }
+
+    private boolean tieneConstructorVacioCallable(String nombreClase) {
+        if (ctx.tieneConstructorAutomatico(nombreClase)) return true;
+        var amb = ctx.getJerarquia().obtenerAmbito(nombreClase);
+        if (amb == null) return false;
+        return amb.buscarPorNombreEnActual(nombreClase).stream()
+                .anyMatch(s -> s.getCategoria() == com.compiladores.semantico.tabla.CategoriaSimbolo.CONSTRUCTOR
+                        && s.getTiposParametros().isEmpty());
     }
 
     private void generarFuncion(Funcion fn) {

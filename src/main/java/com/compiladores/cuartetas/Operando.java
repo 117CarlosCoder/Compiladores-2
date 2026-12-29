@@ -13,8 +13,8 @@ public class Operando {
         LITERAL,
         VARIABLE,
         TEMPORAL,
-        CAMPO,
-        SUBRUTINA,
+        ATRIBUTO,
+        FUNCION,
         ETIQUETA,
         REFERENCIA
     }
@@ -24,13 +24,19 @@ public class Operando {
     private final Tipo tipo;
     private final Simbolo simbolo;
     private final String texto;
+    private final boolean llamadaSuper;
 
     private Operando(Categoria categoria, Object valor, Tipo tipo, Simbolo simbolo, String texto) {
+        this(categoria, valor, tipo, simbolo, texto, false);
+    }
+
+    private Operando(Categoria categoria, Object valor, Tipo tipo, Simbolo simbolo, String texto, boolean llamadaSuper) {
         this.categoria = categoria;
         this.valor = valor;
         this.tipo = tipo;
         this.simbolo = simbolo;
         this.texto = texto;
+        this.llamadaSuper = llamadaSuper;
     }
 
     public static Operando literal(Object valor, Tipo tipo) {
@@ -59,15 +65,20 @@ public class Operando {
         return new Operando(Categoria.TEMPORAL, numero, tipo, null, "t" + numero);
     }
 
-    public static Operando campo(Simbolo atributo) {
+    public static Operando atributo(Simbolo atributo) {
         Tipo t = (atributo != null) ? atributo.getTipo() : null;
         String nombre = (atributo != null) ? atributo.getNombre() : "";
-        return new Operando(Categoria.CAMPO, null, t, atributo, nombre);
+        return new Operando(Categoria.ATRIBUTO, null, t, atributo, nombre);
     }
 
-    public static Operando subrutina(Simbolo simbolo, String etiqueta) {
+    public static Operando funcion(Simbolo simbolo, String etiqueta) {
         Tipo t = (simbolo != null) ? simbolo.getTipo() : null;
-        return new Operando(Categoria.SUBRUTINA, null, t, simbolo, etiqueta);
+        return new Operando(Categoria.FUNCION, null, t, simbolo, etiqueta, false);
+    }
+
+    public static Operando metodoSuper(Simbolo simbolo, String etiqueta) {
+        Tipo t = (simbolo != null) ? simbolo.getTipo() : null;
+        return new Operando(Categoria.FUNCION, null, t, simbolo, etiqueta, true);
     }
 
     public static Operando etiqueta(String nombre) {

@@ -33,7 +33,7 @@ public class ConsultaSimbolosCuartetas {
     public Operando operandoCampo(Tipo tipoObjeto, String nombreCampo) {
         if (tipoObjeto != null && tipoObjeto.getNombreTipo() != null) {
             Simbolo attr = ctx.getJerarquia().buscarAtributo(tipoObjeto.getNombreTipo(), nombreCampo);
-            if (attr != null) return Operando.campo(attr);
+            if (attr != null) return Operando.atributo(attr);
         }
         return Operando.referencia(nombreCampo, null);
     }
@@ -42,7 +42,7 @@ public class ConsultaSimbolosCuartetas {
         String clase = ctx.getClaseActual();
         if (clase != null) {
             Simbolo attr = ctx.getJerarquia().buscarAtributo(clase, nombreAtributo);
-            if (attr != null) return Operando.campo(attr);
+            if (attr != null) return Operando.atributo(attr);
         }
         return Operando.referencia(nombreAtributo, null);
     }
@@ -61,23 +61,23 @@ public class ConsultaSimbolosCuartetas {
 
     public Operando subrutinaFuncion(String nombre, List<Tipo> tiposParametros) {
         Simbolo sim = buscarSubrutina(ctx.getTabla().getAmbitoGlobal(), nombre, CategoriaSimbolo.FUNCION, tiposParametros);
-        return Operando.subrutina(sim, conSufijoTipos(nombre, tiposParametros));
+        return Operando.funcion(sim, conSufijoTipos(nombre, tiposParametros));
     }
 
     public Operando subrutinaConstructor(String clase, List<Tipo> tiposParametros) {
         Ambito ambClase = ctx.getJerarquia().obtenerAmbito(clase);
         Simbolo sim = buscarSubrutina(ambClase, clase, CategoriaSimbolo.CONSTRUCTOR, tiposParametros);
-        return Operando.subrutina(sim, conSufijoTipos(clase + "_" + clase, tiposParametros));
+        return Operando.funcion(sim, conSufijoTipos(clase + "_" + clase, tiposParametros));
     }
 
     public Operando subrutinaMetodo(String clase, String metodo, List<Tipo> tiposParametros) {
         Ambito ambClase = ctx.getJerarquia().obtenerAmbito(clase);
         Simbolo sim = buscarSubrutina(ambClase, metodo, CategoriaSimbolo.METODO, tiposParametros);
-        return Operando.subrutina(sim, conSufijoTipos(clase + "_" + metodo, tiposParametros));
+        return Operando.funcion(sim, conSufijoTipos(clase + "_" + metodo, tiposParametros));
     }
 
     public Operando subrutinaDeSimbolo(Simbolo simbolo) {
-        return Operando.subrutina(simbolo, nombreDeSimbolo(simbolo));
+        return Operando.funcion(simbolo, nombreDeSimbolo(simbolo));
     }
 
     public String nombreDeSimbolo(Simbolo simbolo) {

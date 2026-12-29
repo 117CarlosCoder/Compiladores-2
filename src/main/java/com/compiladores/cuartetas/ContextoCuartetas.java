@@ -21,6 +21,7 @@ public class ContextoCuartetas {
     private final List<Cuarteta> cuartetas = new ArrayList<>();
     private final Deque<Operando> pilaFin = new ArrayDeque<>();
     private final Deque<Operando> pilaContinuar = new ArrayDeque<>();
+    private final List<String> clasesConConstructorAutomatico = new ArrayList<>();
 
     @Getter
     @Setter
@@ -110,6 +111,16 @@ public class ContextoCuartetas {
         } finally {
             pilaFin.pop();
         }
+    }
+
+    public void registrarConstructorAutomatico(String nombreClase) {
+        if (nombreClase != null && !clasesConConstructorAutomatico.contains(nombreClase)) {
+            clasesConConstructorAutomatico.add(nombreClase);
+        }
+    }
+
+    public boolean tieneConstructorAutomatico(String nombreClase) {
+        return nombreClase != null && clasesConConstructorAutomatico.contains(nombreClase);
     }
 
     public List<Cuarteta> obtenerCuartetas() {

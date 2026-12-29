@@ -29,9 +29,15 @@ public class GeneradorDeclaraciones {
     }
 
     public void generarVariable(DeclaracionVariable dv) {
-        if (dv.getValorInicial() == null) return;
-
         Operando dest = consulta.operandoVariable(dv.getNombre());
+
+        if (dv.getValorInicial() == null) {
+            Ambito ambStruct = ctx.getJerarquia().obtenerAmbito(dv.getTipo());
+            if (ambStruct != null && ambStruct.getNombre().startsWith("struct:")) {
+                inicializarEstructuraPorDefecto(dest, dv.getTipo(), ambStruct);
+            }
+            return;
+        }
 
         if (dv.getValorInicial() instanceof NuevoObjeto nuevo) {
             exprGen.getLlamadasGen().generarNuevoObjetoEnDestino(nuevo, dest);
@@ -44,6 +50,10 @@ public class GeneradorDeclaraciones {
                 generarInicializacionEstructura(dest, dv.getTipo(), ambStruct, lista);
                 return;
             }
+        }
+        if (dv.getValorInicial() instanceof com.compiladores.ast.expresiones.ExpresionLectura) {
+            ctx.emitir(OpCuarteta.READ, null, null, dest);
+            return;
         }
         Operando valor = exprGen.generar(dv.getValorInicial());
         ctx.emitir(OpCuarteta.ASIG, valor, null, dest);
@@ -60,8 +70,12 @@ public class GeneradorDeclaraciones {
             for (Expresion dim : da.getDimensiones()) {
                 dims.add(exprGen.generar(dim));
             }
-            Operando tamanio = exprGen.reducirDimensionesATamano(dims);
-            ctx.emitir(OpCuarteta.ARR_NEW, refTipoBase, tamanio, destArreglo);
+            if (da.getValorInicial() instanceof ListaValores) {
+                // Con lista inicializadora, poblarArregloConLista creará los subarreglos internos
+                ctx.emitir(OpCuarteta.ARR_NEW, refTipoBase, dims.getFirst(), destArreglo);
+            } else {
+                exprGen.getLlamadasGen().asignarArregloMultidimensional(refTipoBase, dims, 0, destArreglo);
+            }
         }
 
         if (da.getValorInicial() == null) return;
@@ -96,6 +110,17 @@ public class GeneradorDeclaraciones {
                         return;
                     }
                 }
+            }
+            if (asig.getValor() instanceof com.compiladores.ast.expresiones.ExpresionLectura) {
+                if (asig.getDestino() instanceof Identificador id && !consulta.esAtributoImplicito(id.getNombre())) {
+                    ctx.emitir(OpCuarteta.READ, null, null, consulta.operandoVariable(id.getNombre()));
+                    return;
+                }
+                Operando destPrev = exprGen.generar(asig.getDestino());
+                Operando tempRead = ctx.nuevoTemporal(destPrev != null ? destPrev.getTipo() : null);
+                ctx.emitir(OpCuarteta.READ, null, null, tempRead);
+                escribirEnDestino(asig.getDestino(), tempRead);
+                return;
             }
             Operando valor = exprGen.generar(asig.getValor());
             escribirEnDestino(asig.getDestino(), valor);
@@ -149,6 +174,31 @@ public class GeneradorDeclaraciones {
         }
     }
 
+    private void inicializarEstructuraPorDefecto(Operando destino, String nombreStruct, Ambito ambStruct) {
+        Tipo tipoStruct = Tipo.estructura(nombreStruct);
+        ctx.emitir(OpCuarteta.NEW, Operando.referencia(nombreStruct, tipoStruct), null, destino);
+
+        for (Simbolo campo : ambStruct.getSimbolos().values()) {
+            Tipo t = campo.getTipo();
+            if (t == null) continue;
+            if (t.getDimensiones() > 0) {
+                var et = ctx.getTabla().getTablaTipos().buscarPorId(campo.getTipoId());
+                int tam = (et != null && et.getTamanio() > 0) ? et.getTamanio() : 1;
+                Tipo elem = new Tipo(t.getBase(), t.getNombreTipo(), 0);
+                Operando tempArr = ctx.nuevoTemporal(t);
+                ctx.emitir(OpCuarteta.ARR_NEW, Operando.referencia(elem.toString(), elem), Operando.entero(tam), tempArr);
+                ctx.emitir(OpCuarteta.SET_FIELD, Operando.atributo(campo), tempArr, destino);
+            } else if (t.getNombreTipo() != null) {
+                Ambito subAmb = ctx.getJerarquia().obtenerAmbito(t.getNombreTipo());
+                if (subAmb != null && subAmb.getNombre().startsWith("struct:")) {
+                    Operando subTemp = ctx.nuevoTemporal(t);
+                    inicializarEstructuraPorDefecto(subTemp, t.getNombreTipo(), subAmb);
+                    ctx.emitir(OpCuarteta.SET_FIELD, Operando.atributo(campo), subTemp, destino);
+                }
+            }
+        }
+    }
+
     private void generarInicializacionEstructura(Operando destino, String nombreStruct, Ambito ambStruct, ListaValores lista) {
         Operando temp = generarEstructuraTemporal(nombreStruct, ambStruct, lista);
         ctx.emitir(OpCuarteta.ASIG, temp, null, destino);
@@ -176,7 +226,7 @@ public class GeneradorDeclaraciones {
             if (val == null) {
                 val = exprGen.generar(valExpr);
             }
-            ctx.emitir(OpCuarteta.SET_FIELD, Operando.campo(campo), val, temp);
+            ctx.emitir(OpCuarteta.SET_FIELD, Operando.atributo(campo), val, temp);
         }
         return temp;
     }
