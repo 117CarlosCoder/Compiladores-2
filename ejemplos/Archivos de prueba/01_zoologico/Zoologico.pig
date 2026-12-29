@@ -2,12 +2,12 @@
     Proyecto 2 - Prueba 1 (sencilla): Zoologico
     Herencia simple, @Override y polimorfismo con tipo explicito
 ##
-import animales.Animal.z
-import animales.Perro.z
-import animales.Gato.z
-import animales.Vaca.z
-import animales.Pato.z
-import animales.Cerdo.z
+import animales.Animal.z;
+import animales.Perro.z;
+import animales.Gato.z;
+import animales.Vaca.z;
+import animales.Pato.z;
+import animales.Cerdo.z;
 
 VARIABILES>
 esto perro : novus Perro("Firulais") : Animal ;

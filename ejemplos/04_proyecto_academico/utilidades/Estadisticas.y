@@ -1,10 +1,10 @@
-% estructuras
+%estructuras
 estructura ReporteGrupo:
     entero totalAlumnos
     entero aprobados
     entero reprobados
 
-% funciones
+%funciones
 evaluar_estado(entero promedio) -> cadena:
     si (promedio >= 61) entonces
         retornar "APROBADO"

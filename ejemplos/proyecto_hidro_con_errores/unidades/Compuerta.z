@@ -1,0 +1,77 @@
+package unidades;
+
+import componentes.Turbina;
+import componentes.Medidor;
+import componentes.ValvulaFantasma;
+
+public class Compuerta {
+    String nombre;
+    Turbina turbina;
+    Medidor medidor;
+    int[] niveles;
+    boolean abierta;
+
+    public Compuerta(String nombreParam, Turbina turbParam, Medidor medParam) {
+        nombre = nombreParam;
+        turbina = turbParam;
+        medidor = medParam;
+        niveles = new int[3];
+        niveles[0] = 11;
+        niveles[1] = 17;
+        niveles[2] = 23;
+        abierta = true;
+    }
+
+    public Compuerta() {
+        nombre = "COMP-BASE";
+        turbina = new Turbina("T-ERR", "cincuenta");
+        medidor = new Medidor();
+        niveles = new int[3];
+        niveles[0] = 4;
+        niveles[1] = 4;
+        niveles[2] = 4;
+        abierta = false;
+    }
+
+    public void reportarEstado() {
+        if (turbina == null) {
+            println("Compuerta sin turbina: " + nombre);
+        } else if (turbina.obtenerCaudal() >= 60) {
+            println("Compuerta activa " + nombre + " - Turbina: " + turbina.obtenerEstado());
+        } else {
+            println("Compuerta baja " + nombre + " - Caudal: " + turbina.obtenerCaudal());
+        }
+    }
+
+    public int calcularNivelAcumulado() {
+        int suma = 0;
+        int idx = 0;
+        for ( ; ; ) {
+            if (idx >= 3) {
+                break;
+            }
+            suma += niveles[idx];
+            idx++;
+        }
+
+        int inspecciones = 0;
+        do {
+            inspecciones++;
+        } while (inspecciones < 2);
+
+        return suma + inspecciones;
+        suma = 0;
+    }
+
+    public int evaluarSeguridad() {
+        int puntaje = 0;
+        for (int k = 0; k < 3; k++) {
+            puntaje += niveles[k] % 4;
+        }
+        puntaje += k;
+        if (medidor != null && medidor.validarTurbina(turbina) == true) {
+            puntaje += 15;
+        }
+        return puntaje;
+    }
+}

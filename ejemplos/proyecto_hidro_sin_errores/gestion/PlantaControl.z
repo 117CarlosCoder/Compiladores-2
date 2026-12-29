@@ -1,0 +1,70 @@
+package gestion;
+
+import componentes.*;
+import unidades.Compuerta;
+
+public class PlantaControl {
+    String nombrePlanta;
+    Compuerta[] compuertas;
+    int totalCompuertas;
+
+    public PlantaControl(String nombreParam) {
+        nombrePlanta = nombreParam;
+        compuertas = new Compuerta[3];
+        totalCompuertas = 0;
+    }
+
+    public void agregarCompuerta(Compuerta nueva) {
+        if (totalCompuertas < 3 && nueva != null) {
+            compuertas[totalCompuertas] = nueva;
+            totalCompuertas++;
+        }
+    }
+
+    public int calcularCaudalTotal() {
+        int suma = 0;
+        int i = 0;
+        while (i < totalCompuertas) {
+            if (compuertas[i] == null) {
+                i++;
+                continue;
+            }
+            Turbina turbRef = compuertas[i].turbina;
+            if (turbRef != null) {
+                suma += turbRef.obtenerCaudal();
+            }
+            i++;
+        }
+        return suma;
+    }
+
+    public int contarAbiertas() {
+        int conteo = 0;
+        for (int i = 0; i < totalCompuertas; i++) {
+            if (compuertas[i] != null && compuertas[i].abierta == true) {
+                conteo++;
+            }
+        }
+        return conteo;
+    }
+
+    public int sumarPresionesPlanta() {
+        int total = 0;
+        for (int i = 0; i < totalCompuertas; i++) {
+            if (compuertas[i] != null && compuertas[i].medidor != null) {
+                total += compuertas[i].medidor.sumarPresiones();
+            }
+        }
+        return total;
+    }
+
+    public void imprimirResumenPlanta() {
+        print("Planta monitoreada: ");
+        println(nombrePlanta);
+        for (int i = 0; i < totalCompuertas; i++) {
+            if (compuertas[i] != null) {
+                compuertas[i].reportarEstado();
+            }
+        }
+    }
+}

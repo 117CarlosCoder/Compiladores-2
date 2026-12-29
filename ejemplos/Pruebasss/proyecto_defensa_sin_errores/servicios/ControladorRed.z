@@ -1,0 +1,60 @@
+package servicios;
+
+import nucleo.*;
+import modelos.Nodo;
+
+public class ControladorRed {
+    String nombreRed;
+    Nodo[] nodos;
+    int cantidad;
+
+    public ControladorRed(String nombreParam) {
+        nombreRed = nombreParam;
+        nodos = new Nodo[3];
+        cantidad = 0;
+    }
+
+    public void registrarNodo(Nodo nuevoNodo) {
+        if (cantidad < 3 && nuevoNodo != null) {
+            nodos[cantidad] = nuevoNodo;
+            cantidad++;
+        }
+    }
+
+    public int calcularEnergiaTotal() {
+        int suma = 0;
+        int i = 0;
+        while (i < cantidad) {
+            if (nodos[i] == null) {
+                i++;
+                continue;
+            }
+            Bateria batRef = nodos[i].bateria;
+            if (batRef != null) {
+                suma += batRef.obtenerCarga();
+            }
+            i++;
+        }
+        return suma;
+    }
+
+    public int contarNodosActivos() {
+        int activos = 0;
+        for (int i = 0; i < cantidad; i++) {
+            if (nodos[i] != null && nodos[i].activo == true) {
+                activos++;
+            }
+        }
+        return activos;
+    }
+
+    public void ejecutarDiagnostico() {
+        print("Red en monitoreo: ");
+        println(nombreRed);
+        for (int i = 0; i < cantidad; i++) {
+            if (nodos[i] != null) {
+                nodos[i].mostrarDiagnostico();
+            }
+        }
+    }
+}

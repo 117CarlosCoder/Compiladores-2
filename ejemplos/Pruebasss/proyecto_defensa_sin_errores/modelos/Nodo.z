@@ -1,0 +1,66 @@
+package modelos;
+
+import nucleo.Bateria;
+
+public class Nodo {
+    String codigo;
+    Bateria bateria;
+    int[] historial;
+    boolean activo;
+
+    public Nodo(String codigoParam, Bateria bateriaParam) {
+        codigo = codigoParam;
+        bateria = bateriaParam;
+        historial = new int[3];
+        historial[0] = 10;
+        historial[1] = 20;
+        historial[2] = 30;
+        activo = true;
+    }
+
+    public Nodo() {
+        codigo = "N-GEN";
+        bateria = new Bateria();
+        historial = new int[3];
+        historial[0] = 5;
+        historial[1] = 5;
+        historial[2] = 5;
+        activo = false;
+    }
+
+    public void mostrarDiagnostico() {
+        if (bateria == null) {
+            println("Nodo sin bateria: " + codigo);
+        } else if (bateria.obtenerCarga() >= 70) {
+            println("Nodo fuerte " + codigo + " - Estado: " + bateria.obtenerEstado());
+        } else {
+            println("Nodo en reserva " + codigo + " - Carga: " + bateria.obtenerCarga());
+        }
+    }
+
+    public int sumarHistorial() {
+        int total = 0;
+        int idx = 0;
+        for ( ; ; ) {
+            if (idx >= 3) {
+                break;
+            }
+            total += historial[idx];
+            idx++;
+        }
+
+        int verificacion = 0;
+        do {
+            verificacion++;
+        } while (verificacion < 2);
+
+        return total + verificacion;
+    }
+
+    public int obtenerCargaNodo() {
+        if (bateria == null) {
+            return 0;
+        }
+        return bateria.obtenerCarga();
+    }
+}

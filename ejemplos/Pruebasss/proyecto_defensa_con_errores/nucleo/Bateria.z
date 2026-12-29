@@ -1,0 +1,76 @@
+package nucleo;
+
+
+public class Bateria {
+    String codigo;
+    int carga;
+    int ciclos;
+
+    public Bateria(String codigoParam, int cargaParam) {
+        codigo = codigoParam;
+        carga = cargaParam;
+        ciclos = 0;
+    }
+
+    public Bateria() {
+        codigo = "BAT-DEF";
+        carga = 50;
+        ciclos = 0;
+    }
+
+    public void recargar(int cantidad) {
+        int limite = 100;
+        carga += cantidad;
+        if (carga > limite) {
+            carga = limite;
+        }
+        ciclos++;
+    }
+
+    public void recargar(int cantidad, int bono) {
+        int incremento = cantidad + bono;
+        carga += incremento;
+        if (carga > 100)
+            carga = 100;
+        else
+            ciclos++;
+    }
+
+    public String obtenerEstado() {
+        boolean critica = (carga < 30 || ciclos >= 10);
+        String estado = (!critica && carga >= 70) ? "OPTIMA" : "RESERVA";
+        return estado;
+    }
+
+    public int aplicarModoAhorro(int nivel) {
+        int consumo = 10;
+        switch (nivel) {
+            case 1:
+                consumo -= 2;
+                break;
+            case 2:
+                consumo -= 4;
+            default:
+                consumo *= 2;
+                break;
+        }
+        carga -= consumo;
+        if (carga < 0) {
+            carga = 0;
+        }
+        return carga;
+    }
+
+    public int estabilizar(int pasos) {
+        if (pasos <= 0) {
+            return carga;
+        }
+       
+        carga -= 2;
+        return estabilizar(pasos - 1);
+    }
+
+    public int obtenerCarga() {
+        return carga;
+    }
+}

@@ -1,0 +1,74 @@
+package naves;
+
+import equipo.Motor;
+import equipo.Sensor;
+
+public class Capsula {
+    String nombre;
+    public Motor motor;
+    public Sensor sensor;
+    public int[] reservas;
+    public boolean enOrbita;
+
+    public Capsula(String nombreParam, Motor motorParam, Sensor sensorParam) {
+        nombre = nombreParam;
+        motor = motorParam;
+        sensor = sensorParam;
+        reservas = new int[3];
+        reservas[0] = 12;
+        reservas[1] = 18;
+        reservas[2] = 24;
+        enOrbita = true;
+    }
+
+    public Capsula() {
+        nombre = "CAP-BASE";
+        motor = new Motor();
+        sensor = new Sensor();
+        reservas = new int[3];
+        reservas[0] = 5;
+        reservas[1] = 5;
+        reservas[2] = 5;
+        enOrbita = false;
+    }
+
+    public void imprimirTelemetria() {
+        if (motor == null) {
+            println("Capsula sin motor: " + nombre);
+        } else if (motor.obtenerEmpuje() >= 70) {
+            println("Capsula optima " + nombre + " - Motor: " + motor.obtenerEstadoTermico());
+        } else {
+            println("Capsula en espera " + nombre + " - Empuje: " + motor.obtenerEmpuje());
+        }
+    }
+
+    public int calcularReservaTotal() {
+        int suma = 0;
+        int idx = 0;
+        for ( ; ; ) {
+            if (idx >= 3) {
+                break;
+            }
+            suma += reservas[idx];
+            idx++;
+        }
+
+        int chequeos = 0;
+        do {
+            chequeos++;
+        } while (chequeos < 3);
+
+        return suma + chequeos;
+    }
+
+    public int verificarDiagnostico() {
+        int puntos = 0;
+        for (int k = 0; k < 3; k++) {
+            puntos += reservas[k] % 5;
+        }
+        if (sensor != null && sensor.validarMotor(motor) == true) {
+            puntos += 10;
+        }
+        return puntos;
+    }
+}

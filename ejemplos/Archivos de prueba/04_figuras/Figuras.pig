@@ -4,12 +4,12 @@
     metodos de la superclase que llaman a metodos sobreescritos
     y funciones matematicas en Y?
 ##
-import figuras.Figura.z
-import figuras.Circulo.z
-import figuras.Rectangulo.z
-import figuras.Triangulo.z
-import figuras.Cuadrado.z
-import lib.Geometria.y
+import figuras.Figura.z;
+import figuras.Circulo.z;
+import figuras.Rectangulo.z;
+import figuras.Triangulo.z;
+import figuras.Cuadrado.z;
+import lib.Geometria.y;
 
 VARIABILES>
 esto f0 : novus Circulo(2.0) : Figura ;

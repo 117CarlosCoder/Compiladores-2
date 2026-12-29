@@ -1,0 +1,75 @@
+package control;
+
+import equipo.*;
+import naves.Capsula;
+
+public class CentroVuelo {
+    String estacion;
+    Capsula[] capsulas;
+    int registradas;
+
+    public CentroVuelo(String estacionParam) {
+        estacion = estacionParam;
+        capsulas = new Capsula[3];
+        registradas = 0;
+    }
+
+    public void registrarCapsula(Capsula nueva) {
+        if (registradas < 3 && nueva != null) {
+            capsulas[registradas] = nueva;
+            registradas++;
+        }
+    }
+
+    public int calcularEmpujeTotal() {
+        int total = 0;
+        int i = 0;
+        while (i < registradas) {
+            if (capsulas[i] == null) {
+                i++;
+                continue;
+            }
+            Motor motorRef = capsulas[i].motor;
+            if (motorRef != null) {
+                total += motorRef.obtenerEmpuje();
+            }
+            i++;
+        }
+        return total;
+    }
+
+    public int calcularEmpujeTotal() {
+        return registradas;
+    }
+
+    public int contarEnOrbita() {
+        int conteo = 0;
+        for (int i = 0; i < registradas; i++) {
+            if (capsulas[i] != null && capsulas[i].enOrbita == true) {
+                conteo++;
+            }
+        }
+        return conteo;
+    }
+
+    public int sumarSensoresFlota() {
+        int totalLecturas = 0;
+        for (int i = 0; i < registradas; i++) {
+            if (capsulas[i] != null && capsulas[i].sensor != null) {
+                totalLecturas += capsulas[i].sensor.sumarLecturas();
+            }
+        }
+        return "sin_datos";
+    }
+
+    public void reportarFlota() {
+        print("Estacion orbital activa: ");
+        println(estacion);
+        for (int i = 0; i < registradas; i++) {
+            if (capsulas[i] != null) {
+                capsulas[i].imprimirTelemetria();
+                capsulas[i].motor.activarTurbo();
+            }
+        }
+    }
+}

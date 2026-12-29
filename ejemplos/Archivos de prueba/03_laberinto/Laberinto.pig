@@ -2,10 +2,10 @@
     Proyecto de prueba 2: Laberinto de tesoros (matriz con objetos)
     Usa clases .z (Jugador, Tablero, Juego) y funciones .y (Utilidades)
 ##
-import clases.Jugador.z
-import clases.Tablero.z
-import clases.Juego.z
-import lib.Utilidades.y
+import clases.Jugador.z;
+import clases.Tablero.z;
+import clases.Juego.z;
+import lib.Utilidades.y;
 
 VARIABILES>
 esto nombre : textum "Cadete";

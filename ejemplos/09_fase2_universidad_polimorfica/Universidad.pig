@@ -1,9 +1,9 @@
-import servicios.Finanzas.y
-import modelos.MiembroUniversitario.z
-import modelos.EmpleadoAcademico.z
-import modelos.ProfesorTitular.z
-import modelos.EstudianteBecado.z
-import servicios.Facultad.z
+import servicios.Finanzas.y;
+import modelos.MiembroUniversitario.z;
+import modelos.EmpleadoAcademico.z;
+import modelos.ProfesorTitular.z;
+import modelos.EstudianteBecado.z;
+import servicios.Facultad.z;
 
 VARIABILES>
 esto decano : novus ProfesorTitular(101, "Dr. Turing", 4000, 10, 6) : ProfesorTitular;

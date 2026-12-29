@@ -1,0 +1,49 @@
+package componentes;
+
+public class Medidor {
+    String idMedidor;
+    int precision;
+    int[][] matrizPresion;
+
+    public Medidor(String idParam, int precParam) {
+        idMedidor = idParam;
+        precision = precParam;
+        matrizPresion = new int[2][2];
+        matrizPresion[0][0] = 8;
+        matrizPresion[0][1] = 12;
+        matrizPresion[1][0] = 16;
+        matrizPresion[1][1] = 20;
+    }
+
+    public Medidor() {
+        idMedidor = "MED-DEF";
+        precision = 4;
+        matrizPresion = new int[2][2];
+        matrizPresion[0][0] = 3;
+        matrizPresion[0][1] = 5;
+        matrizPresion[1][0] = 7;
+        matrizPresion[1][1] = 9;
+    }
+
+    // Mismo paquete que Turbina: no requiere import
+    public boolean validarTurbina(Turbina turbRef) {
+        int minimo = 45;
+        if (turbRef == null) {
+            return false;
+        }
+        if (precision > 0 && turbRef.obtenerCaudal() >= minimo) {
+            return true;
+        }
+        return false;
+    }
+
+    public int sumarPresiones() {
+        int total = 0;
+        for (int i = 0; i < 2; i++) {
+            for (int j = 0; j < 2; j++) {
+                total += matrizPresion[i][j];
+            }
+        }
+        return total + precision;
+    }
+}

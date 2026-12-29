@@ -4,15 +4,15 @@
     Herencia de hasta 4 niveles, polimorfismo, encapsulamiento,
     objetos nulos, arreglos de objetos y estadisticas en Y?
 ##
-import arena.Personaje.z
-import arena.Guerrero.z
-import arena.Mago.z
-import arena.Arquero.z
-import arena.Monstruo.z
-import arena.CerdoMutante.z
-import arena.CerdoJefe.z
-import arena.Batalla.z
-import lib.Combate.y
+import arena.Personaje.z;
+import arena.Guerrero.z;
+import arena.Mago.z;
+import arena.Arquero.z;
+import arena.Monstruo.z;
+import arena.CerdoMutante.z;
+import arena.CerdoJefe.z;
+import arena.Batalla.z;
+import lib.Combate.y;
 
 VARIABILES>
 esto accion : numerus 0;

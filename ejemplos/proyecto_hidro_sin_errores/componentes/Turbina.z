@@ -1,0 +1,81 @@
+package componentes;
+
+public class Turbina {
+    String codigo;
+    int caudal;
+    int desgaste;
+
+    public Turbina(String codigoParam, int caudalParam) {
+        codigo = codigoParam;
+        caudal = caudalParam;
+        desgaste = 10;
+    }
+
+    public Turbina() {
+        codigo = "TURB-DEF";
+        caudal = 50;
+        desgaste = 5;
+    }
+
+    public void ajustarCaudal(int delta) {
+        int limite = 120;
+        caudal += delta;
+        if (caudal > limite) {
+            caudal = limite;
+        }
+        if (caudal < 0) {
+            caudal = 0;
+        }
+        desgaste += 4;
+    }
+
+    public void ajustarCaudal(int delta, int multiplicador) {
+        int incremento = delta * multiplicador;
+        caudal += incremento;
+        if (caudal > 120)
+            caudal = 120;
+        else
+            desgaste += 2;
+    }
+
+    public String obtenerEstado() {
+        boolean alerta = (desgaste >= 50 || caudal > 110);
+        String estado = (!alerta && caudal >= 60) ? "OPTIMA" : "PRECAUCION";
+        return estado;
+    }
+
+    public int aplicarRegulador(int modo) {
+        int recorte = 6;
+        switch (modo) {
+            case 1:
+                recorte -= 2;
+                break;
+            case 2:
+                recorte -= 1;
+            default:
+                recorte *= 2;
+                break;
+        }
+        caudal -= recorte;
+        if (caudal < 0) {
+            caudal = 0;
+        }
+        return caudal;
+    }
+
+    public int estabilizar(int ciclos) {
+        if (ciclos <= 0) {
+            return caudal;
+        }
+        caudal -= 2;
+        if (caudal < 0) {
+            caudal = 0;
+        }
+        desgaste -= 1;
+        return estabilizar(ciclos - 1);
+    }
+
+    public int obtenerCaudal() {
+        return caudal;
+    }
+}

@@ -1,0 +1,75 @@
+package equipo;
+
+public class Motor {
+    String serie;
+    int empuje;
+    int temperatura;
+
+    public Motor(String serieParam, int empujeParam) {
+        serie = serieParam;
+        empuje = empujeParam;
+        temperatura = 40;
+    }
+
+    public Motor() {
+        serie = "MOT-STD";
+        empuje = 60;
+        temperatura = 35;
+    }
+
+    public void ajustarPotencia(int delta) {
+        int tope = 120;
+        empuje += delta;
+        if (empuje > tope) {
+            empuje = tope;
+        }
+        temperatura += 5;
+    }
+
+    public void ajustarPotencia(int delta, int multiplicador) {
+        int aumento = delta * multiplicador;
+        empuje += aumento;
+        if (empuje > 120)
+            empuje = 120;
+        else
+            temperatura += 3;
+    }
+
+    public String obtenerEstadoTermico() {
+        boolean sobrecalentado = (temperatura >= 80 || empuje > 110);
+        String estado = (!sobrecalentado && empuje >= 70) ? "NOMINAL" : "PRECAUCION";
+        return estado;
+    }
+
+    public int aplicarModoCrucero(int modo) {
+        int reduccion = 8;
+        switch (modo) {
+            case 1:
+                reduccion -= 2;
+                break;
+            case 2:
+                reduccion -= 3;
+            default:
+                reduccion *= 2;
+                break;
+        }
+        empuje -= reduccion;
+        if (empuje < 0) {
+            empuje = 0;
+        }
+        return empuje;
+    }
+
+    public int enfriar(int ciclos) {
+        if (ciclos <= 0) {
+            return empuje;
+        }
+        empuje -= 3;
+        temperatura -= 2;
+        return enfriar(ciclos - 1);
+    }
+
+    public int obtenerEmpuje() {
+        return empuje;
+    }
+}

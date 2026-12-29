@@ -3,11 +3,11 @@
     Interaccion entre personas, encapsulamiento, herencia de 3 niveles,
     "this" como argumento y arreglos polimorficos
 ##
-import personas.Persona.z
-import personas.Estudiante.z
-import personas.Profesor.z
-import personas.Director.z
-import lib.Escuela.y
+import personas.Persona.z;
+import personas.Estudiante.z;
+import personas.Profesor.z;
+import personas.Director.z;
+import lib.Escuela.y;
 
 VARIABILES>
 esto ana : novus Estudiante("Ana", 17, "2026001") : Estudiante ;

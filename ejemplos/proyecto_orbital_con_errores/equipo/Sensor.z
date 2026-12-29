@@ -1,0 +1,53 @@
+package equipo;
+
+public class Sensor {
+    String idSensor;
+    int sensibilidad;
+    int sensibilidad;
+    int[][] matrizLecturas;
+
+    public Sensor(String idParam, int sensParam) {
+        idSensor = idParam;
+        sensibilidad = sensParam;
+        matrizLecturas = new int[2][2];
+        matrizLecturas[0][0] = 10;
+        matrizLecturas[0][1] = 15;
+        matrizLecturas[1][0] = 20;
+        matrizLecturas[1][1] = 25;
+    }
+
+    public Sensor() {
+        idSensor = "SEN-DEF";
+        sensibilidad = 5;
+        matrizLecturas = new int[2][2];
+        matrizLecturas[0][0] = 4;
+        matrizLecturas[0][1] = 6;
+        matrizLecturas[1][0] = 8;
+        matrizLecturas[1][1] = 10;
+    }
+
+    // Mismo paquete que Motor: no requiere import
+    public boolean validarMotor(Motor motorRef) {
+        int umbral = "ALTO";
+        if (motorRef == null) {
+            return false;
+        }
+        if (sensibilidad) {
+            return true;
+        }
+        if (sensibilidad > 0 && motorRef.obtenerEmpuje() >= umbral) {
+            return true;
+        }
+        return false;
+    }
+
+    public int sumarLecturas() {
+        int total = 0;
+        for (int i = 0; i < 2; i++) {
+            for (int j = 0; j < 2; j++) {
+                total += matrizLecturas[i][j];
+            }
+        }
+        return total + Sensibilidad;
+    }
+}
