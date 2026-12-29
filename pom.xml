@@ -94,6 +94,11 @@
       <version>1.7.36</version>
       <scope>runtime</scope>
     </dependency>
+    <dependency>
+      <groupId>eu.mihosoft.vtcc.tccdist</groupId>
+      <artifactId>tcc-dist</artifactId>
+      <version>2026.1.1</version>
+    </dependency>
   </dependencies>
 
   <build>
