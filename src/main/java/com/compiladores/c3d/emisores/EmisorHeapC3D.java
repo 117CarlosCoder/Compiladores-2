@@ -1,9 +1,9 @@
 package com.compiladores.c3d.emisores;
 
+import com.compiladores.c3d.base.AnalizadorPolimorfismoC3D;
 import com.compiladores.c3d.base.ContextoC3D;
 import com.compiladores.c3d.base.PilaFuncion;
 import com.compiladores.cuartetas.modelo.Cuarteta;
-import com.compiladores.cuartetas.modelo.Operando;
 import com.compiladores.semantico.tabla.Ambito;
 import com.compiladores.semantico.tabla.CategoriaSimbolo;
 import com.compiladores.semantico.tabla.Simbolo;
@@ -24,7 +24,7 @@ public final class EmisorHeapC3D {
     public void emitirNew(Cuarteta c, PilaFuncion pila) {
         String nombreTipo = c.arg1Texto();
         boolean tieneHerencia = ctx.esClaseConHerencia(nombreTipo);
-        int tamBase = obtenerTamanioTipoCompuesto(nombreTipo);
+        int tamBase = AnalizadorPolimorfismoC3D.obtenerTamanioTipoCompuesto(nombreTipo, ctx.getTabla());
         int tamTotal = tieneHerencia ? (tamBase + 1) : tamBase;
 
         String tBase = ctx.nuevoTemp();
@@ -43,7 +43,7 @@ public final class EmisorHeapC3D {
 
     public void emitirGetField(Cuarteta c, PilaFuncion pila) {
         String obj = ctx.cargarOperando(c.arg1(), pila);
-        int offset = calcularOffsetCampo(c.arg2());
+        int offset = AnalizadorPolimorfismoC3D.calcularOffsetCampo(c.arg2(), ctx.getClasesConHerencia());
 
         String tDir = ctx.nuevoTemp();
         String tRes = ctx.obtenerTempDestinoDirecto(c.resultado(), pila);
@@ -55,7 +55,7 @@ public final class EmisorHeapC3D {
     public void emitirSetField(Cuarteta c, PilaFuncion pila) {
         String obj = ctx.cargarOperando(c.resultado(), pila);
         String val = ctx.cargarOperando(c.arg2(), pila);
-        int offset = calcularOffsetCampo(c.arg1());
+        int offset = AnalizadorPolimorfismoC3D.calcularOffsetCampo(c.arg1(), ctx.getClasesConHerencia());
 
         String tDir = ctx.nuevoTemp();
         ctx.emitir(tDir + " = " + obj + " + " + offset + ";");
@@ -142,25 +142,5 @@ public final class EmisorHeapC3D {
             }
             actual = tabla.getJerarquiaTipos().obtenerPadre(actual);
         }
-    }
-
-    private int calcularOffsetCampo(Operando opCampo) {
-        if (opCampo == null || opCampo.getSimbolo() == null) return 0;
-        Simbolo s = opCampo.getSimbolo();
-        int pos = Math.max(0, s.getPosicion());
-        String amb = s.getAmbito();
-        if (amb != null && amb.startsWith("class:")) {
-            String clase = amb.substring("class:".length());
-            if (ctx.esClaseConHerencia(clase)) {
-                return pos + 1;
-            }
-        }
-        return pos;
-    }
-
-    private int obtenerTamanioTipoCompuesto(String nombreTipo) {
-        if (ctx.getTabla() == null || nombreTipo == null) return 1;
-        EntradaTipo et = ctx.getTabla().getTablaTipos().buscarPorNombre(nombreTipo);
-        return (et != null && et.getTamanio() > 0) ? et.getTamanio() : 1;
     }
 }

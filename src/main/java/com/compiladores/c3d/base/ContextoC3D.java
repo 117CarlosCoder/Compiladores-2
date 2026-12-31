@@ -208,15 +208,11 @@ public class ContextoC3D {
     }
 
     public static boolean esTipoCadena(Operando op) {
-        return op != null && op.getTipo() != null
-                && op.getTipo().getDimensiones() == 0
-                && op.getTipo().getBase() == TipoBase.CADENA;
+        return op != null && op.getTipo() != null && op.getTipo().esCadena();
     }
 
     public boolean esTipoEntero(Operando op) {
-        return op != null && op.getTipo() != null
-                && op.getTipo().getDimensiones() == 0
-                && op.getTipo().getBase() == TipoBase.ENTERO;
+        return op != null && op.getTipo() != null && op.getTipo().esEntero();
     }
 
     public boolean esTipoReferencia(Tipo tipo) {

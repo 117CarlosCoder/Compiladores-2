@@ -46,6 +46,18 @@ public class Tipo {
         return new Tipo(TipoBase.CLASE, limpio, dims);
     }
 
+    public boolean esEntero() {
+        return dimensiones == 0 && base == TipoBase.ENTERO;
+    }
+
+    public boolean esDecimal() {
+        return dimensiones == 0 && base == TipoBase.DECIMAL;
+    }
+
+    public boolean esCadena() {
+        return dimensiones == 0 && base == TipoBase.CADENA;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

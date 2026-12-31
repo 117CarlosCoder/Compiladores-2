@@ -1,5 +1,6 @@
 package com.compiladores.c3d.base;
 
+import com.compiladores.cuartetas.modelo.Operando;
 import com.compiladores.semantico.tabla.CategoriaSimbolo;
 import com.compiladores.semantico.tabla.Simbolo;
 import com.compiladores.semantico.tabla.TablaSimbolos;
@@ -106,5 +107,25 @@ public final class AnalizadorPolimorfismoC3D {
 
     private static String firmaMetodo(Simbolo sym) {
         return sym.getNombre() + "(" + sym.getTiposParametros() + ")";
+    }
+
+    public static int calcularOffsetCampo(Operando opCampo, List<String> clasesConHerencia) {
+        if (opCampo == null || opCampo.getSimbolo() == null) return 0;
+        Simbolo s = opCampo.getSimbolo();
+        int pos = Math.max(0, s.getPosicion());
+        String amb = s.getAmbito();
+        if (amb != null && amb.startsWith("class:")) {
+            String clase = amb.substring("class:".length());
+            if (clasesConHerencia != null && clasesConHerencia.contains(clase)) {
+                return pos + 1;
+            }
+        }
+        return pos;
+    }
+
+    public static int obtenerTamanioTipoCompuesto(String nombreTipo, TablaSimbolos tabla) {
+        if (tabla == null || nombreTipo == null) return 1;
+        EntradaTipo et = tabla.getTablaTipos().buscarPorNombre(nombreTipo);
+        return (et != null && et.getTamanio() > 0) ? et.getTamanio() : 1;
     }
 }

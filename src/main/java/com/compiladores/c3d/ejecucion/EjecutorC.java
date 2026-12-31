@@ -56,8 +56,8 @@ public final class EjecutorC {
         }
     }
 
-    private static volatile String compiladorNativoCache;
-    private static volatile boolean nativoVerificado = false;
+    private static String compiladorNativoCache;
+    private static boolean nativoVerificado = false;
 
     private EjecutorC() {
     }
@@ -148,19 +148,16 @@ public final class EjecutorC {
         return new ProcesoC(ejec, "TinyCC embebido (Maven)", temps);
     }
 
-    private static String detectarCompiladorNativo() {
+    private static synchronized String detectarCompiladorNativo() {
         if (nativoVerificado) return compiladorNativoCache;
-        synchronized (EjecutorC.class) {
-            if (nativoVerificado) return compiladorNativoCache;
-            for (String candidato : List.of("gcc", "clang", "cc")) {
-                if (comandoDisponible(candidato)) {
-                    compiladorNativoCache = candidato;
-                    break;
-                }
+        for (String candidato : List.of("gcc", "clang", "cc")) {
+            if (comandoDisponible(candidato)) {
+                compiladorNativoCache = candidato;
+                break;
             }
-            nativoVerificado = true;
-            return compiladorNativoCache;
         }
+        nativoVerificado = true;
+        return compiladorNativoCache;
     }
 
     private static boolean comandoDisponible(String cmd) {
@@ -172,7 +169,7 @@ public final class EjecutorC {
         }
     }
 
-    private static Thread leerFlujoAsync(InputStream is, StringBuilder destino) {
+    public static Thread leerFlujoAsync(InputStream is, StringBuilder destino) {
         Thread t = new Thread(() -> {
             try (BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
                 char[] buf = new char[1024];

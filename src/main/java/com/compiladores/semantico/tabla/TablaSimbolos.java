@@ -8,7 +8,6 @@ import lombok.Getter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -27,8 +26,8 @@ public class TablaSimbolos {
     private final TablaTipos tablaTipos = new TablaTipos();
 
     private final Map<String, Integer> contadoresAmbitos = new HashMap<>();
-    private final Map<NodoAST, Ambito>  ambitosPorNodo = new IdentityHashMap<>();
-    private final Map<NodoAST, Simbolo> simbolosResueltos = new IdentityHashMap<>();
+    private final Map<NodoAST, Ambito>  ambitosPorNodo = new HashMap<>();
+    private final Map<NodoAST, Simbolo> simbolosResueltos = new HashMap<>();
 
     public void asociarAmbito(NodoAST nodo, Ambito ambito) {
         if (nodo != null && ambito != null) {

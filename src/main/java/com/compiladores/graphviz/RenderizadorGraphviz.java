@@ -11,21 +11,17 @@ import java.util.logging.Logger;
 
 public final class RenderizadorGraphviz {
 
-    private static volatile boolean inicializado = false;
+    private static boolean inicializado = false;
 
     private RenderizadorGraphviz() {
     }
 
-    private static void asegurarMotor() {
+    private static synchronized void asegurarMotor() {
         if (inicializado) return;
-        synchronized (RenderizadorGraphviz.class) {
-            if (inicializado) return;
-            System.setProperty("polyglot.engine.WarnInterpreterOnly", "false");
-            silenciarLogsExternos();
-            // Prioridad: 1) dot nativo si existe (rápido), 2) motor GraalJS embebido vía Maven (sin instalar Graphviz)
-            Graphviz.useEngine(new GraphvizCmdLineEngine(), new GraphvizJdkEngine());
-            inicializado = true;
-        }
+        System.setProperty("polyglot.engine.WarnInterpreterOnly", "false");
+        silenciarLogsExternos();
+        Graphviz.useEngine(new GraphvizCmdLineEngine(), new GraphvizJdkEngine());
+        inicializado = true;
     }
 
     public static BufferedImage renderizarImagen(String codigoDot) {
