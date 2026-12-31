@@ -207,6 +207,38 @@ public class PanelEditor extends JPanel {
         }
     }
 
+    public void actualizarRutaSiAbierto(File anterior, File nuevo) {
+        if (anterior == null || nuevo == null) return;
+        var rutaAnt = anterior.toPath().toAbsolutePath().normalize();
+        var rutaNueva = nuevo.toPath().toAbsolutePath().normalize();
+        for (int i = 0; i < pestanas.getTabCount(); i++) {
+            PestanaEditor p = getPestana(i);
+            if (p == null || p.getArchivo() == null) continue;
+            var rutaTab = p.getArchivo().toPath().toAbsolutePath().normalize();
+            if (rutaTab.equals(rutaAnt)) {
+                p.setArchivo(nuevo);
+                actualizarTituloPestana(i);
+            } else if (rutaTab.startsWith(rutaAnt)) {
+                p.setArchivo(rutaNueva.resolve(rutaAnt.relativize(rutaTab)).toFile());
+                actualizarTituloPestana(i);
+            }
+        }
+        notificarCambioPestana();
+    }
+
+    public void cerrarSiAbierto(File eliminado) {
+        if (eliminado == null) return;
+        var rutaElim = eliminado.toPath().toAbsolutePath().normalize();
+        for (int i = pestanas.getTabCount() - 1; i >= 0; i--) {
+            PestanaEditor p = getPestana(i);
+            if (p == null || p.getArchivo() == null) continue;
+            var rutaTab = p.getArchivo().toPath().toAbsolutePath().normalize();
+            if (rutaTab.equals(rutaElim) || rutaTab.startsWith(rutaElim)) {
+                cerrarPestana(i, false);
+            }
+        }
+    }
+
     private void agregarPestana(File archivo, String contenido) {
         PestanaEditor nueva = new PestanaEditor(archivo, lenguajeDefecto);
         nueva.setAlMoverCursor((ln, col) -> {

@@ -3,6 +3,7 @@ package com.compiladores.ui.consola;
 import com.compiladores.ui.tema.TemaUi;
 import com.compiladores.ui.util.FabricaComponentes;
 import com.formdev.flatlaf.FlatClientProperties;
+import lombok.Setter;
 import org.kordamp.ikonli.feather.Feather;
 
 import javax.swing.*;
@@ -14,6 +15,7 @@ public class PanelConsola extends JPanel {
     private final JTextArea area;
     private final JPanel barraEntrada;
     private final JTextField campoEntrada;
+    @Setter
     private Consumer<String> alEnviarEntrada;
 
     public PanelConsola() {
@@ -60,10 +62,6 @@ public class PanelConsola extends JPanel {
         campoEntrada.setText("");
     }
 
-    public void setAlEnviarEntrada(Consumer<String> listener) {
-        this.alEnviarEntrada = listener;
-    }
-
     public void setModoEjecucion(boolean activo) {
         barraEntrada.setVisible(activo);
         campoEntrada.setEnabled(activo);
@@ -78,6 +76,7 @@ public class PanelConsola extends JPanel {
     private void enviarEntrada() {
         if (alEnviarEntrada == null) return;
         String texto = campoEntrada.getText();
+        if (texto.isBlank()) return;
         campoEntrada.setText("");
         agregar("> " + texto + "\n");
         alEnviarEntrada.accept(texto);
