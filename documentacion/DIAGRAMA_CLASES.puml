@@ -1,52 +1,93 @@
 @startuml
 skinparam classAttributeIconSize 0
 skinparam defaultFontName "Segoe UI"
-skinparam fontSize 9
-skinparam roundCorner 6
+skinparam fontSize 8
+skinparam roundCorner 5
 skinparam shadowing false
 skinparam packageBackgroundColor #F8F9FA
 skinparam packageBorderColor #6C757D
 skinparam classBackgroundColor #FFFFFF
 skinparam classBorderColor #343A40
-skinparam classHeaderBackgroundColor #E9ECEF
-hide empty members
 
-package "com.compiladores" {
-    class App <<entry point>>
+' Generado automaticamente desde src/main/java/com/compiladores (143 clases, 178 relaciones)
+
+package "com.compiladores" #F1F5F9 {
+    class App <<entry point>> {
+        {static} + main(String[]) : void
+    }
     class YIndentTokenSource <<TokenSource>> {
+        {static} - ESPACIOS_POR_TAB : int
         - lexer : yLexer
         - pilaSangria : Deque<Integer>
         - colaTokens : Queue<Token>
         - nivelParentesis : int
+        - alInicio : boolean
+        - lineaTieneTokens : boolean
+        - eofProcesado : boolean
+        --
         + nextToken() : Token
-        - calcularSangria(String) : int
+        + getLine() : int
+        + getCharPositionInLine() : int
+        + getInputStream() : CharStream
+        + getSourceName() : String
+        + setTokenFactory(TokenFactory<?>) : void
+        + getTokenFactory() : TokenFactory<?>
     }
 }
 
-package "com.compiladores.ast" {
+package "com.compiladores.ast" #E8F5E9 {
+    abstract class Expresion {
+    }
+    abstract class Instruccion {
+    }
     abstract class NodoAST {
         - linea : int
         - columna : int
     }
-    abstract class Expresion
-    abstract class Instruccion
     class ProyectoAST {
         - archivoPrincipal : String
         - principal : Programa
-        - modulos : Map<String, Programa>
+        - programasImportados : Map<String, Programa>
     }
 }
 
 package "com.compiladores.ast.expresiones" #E8F5E9 {
+    class AccesoAtributo {
+        - objeto : Expresion
+        - atributo : String
+    }
+    class AccesoIndice {
+        - arreglo : Expresion
+        - indice : Expresion
+    }
+    class ExpresionLectura {
+    }
+    class ExpresionTernaria {
+        - condicion : Expresion
+        - siVerdadero : Expresion
+        - siFalso : Expresion
+    }
     class Identificador {
         - nombre : String
+    }
+    class ListaValores {
+        - elementos : List<Expresion>
     }
     class Literal {
         - valor : Object
         - tipoLiteral : String
     }
-    class ListaValores {
-        - elementos : List<Expresion>
+    class Llamada {
+        - funcion : Expresion
+        - argumentos : List<Expresion>
+    }
+    class NuevoArreglo {
+        - tipoBase : String
+        - dimensiones : List<Expresion>
+    }
+    class NuevoObjeto {
+        - nombreClase : String
+        - argumentos : List<Expresion>
     }
     class OperacionBinaria {
         - izquierda : Expresion
@@ -57,59 +98,69 @@ package "com.compiladores.ast.expresiones" #E8F5E9 {
         - operador : String
         - operando : Expresion
     }
-    class AccesoMiembro {
-        - objeto : Expresion
-        - miembro : String
-    }
-    class AccesoIndice {
-        - arreglo : Expresion
-        - indice : Expresion
-    }
-    class Llamada {
-        - funcion : Expresion
-        - argumentos : List<Expresion>
-    }
-    class NuevoObjeto {
-        - nombreClase : String
-        - argumentos : List<Expresion>
-    }
-    class NuevoArreglo {
-        - tipoBase : String
-        - dimensiones : List<Expresion>
-    }
-    class ExpresionLectura
-    class ExpresionTernaria {
-        - condicion : Expresion
-        - siVerdadero : Expresion
-        - siFalso : Expresion
-    }
 }
 
 package "com.compiladores.ast.instrucciones" #E8F5E9 {
-    class Programa {
-        - lenguaje : String
-        - imports : List<String>
-        - globales : List<Instruccion>
-        - ambito : List<Instruccion>
+    class Asignacion {
+        - destino : Expresion
+        - operador : String
+        - valor : Expresion
     }
     class Bloque {
         - instrucciones : List<Instruccion>
     }
-    class DeclaracionVariable {
+    class CasoSwitch {
+        - etiqueta : String
+        - valor : Expresion
+        - instrucciones : List<Instruccion>
+    }
+    class CicloHacer {
+        - etiqueta : String
+        - ambito : Bloque
+        - condicion : Expresion
+    }
+    class CicloMientras {
+        - etiqueta : String
+        - condicion : Expresion
+        - ambito : Bloque
+    }
+    class CicloPara {
+        - etiqueta : String
+        - inicio : Instruccion
+        - condicion : Expresion
+        - paso : Instruccion
+        - ambito : Bloque
+    }
+    class CondicionalSi {
+        - etiqueta : String
+        - etiquetaSino : String
+        - condicion : Expresion
+        - entonces : Bloque
+        - sinoSi : List<CondicionalSi>
+        - sino : Bloque
+    }
+    class CondicionalSwitch {
+        - etiqueta : String
+        - etiquetaDefecto : String
+        - expresion : Expresion
+        - casos : List<CasoSwitch>
+        - defecto : Bloque
+    }
+    class Constructor {
         - visibilidad : String
-        - tipo : String
         - nombre : String
-        - valorInicial : Expresion
+        - parametros : List<Parametro>
+        - ambito : Bloque
+    }
+    class ControlCiclo {
+        - tipo : String
     }
     class DeclaracionArreglo {
+        - visibilidad : String
         - tipo : String
         - nombre : String
         - dimensiones : List<Expresion>
         - valorInicial : Expresion
-    }
-    class DeclaracionEstructura {
-        - nombre : String
-        - campos : List<Instruccion>
     }
     class DeclaracionClase {
         - visibilidad : String
@@ -119,6 +170,16 @@ package "com.compiladores.ast.instrucciones" #E8F5E9 {
         - constructores : List<Constructor>
         - metodos : List<Funcion>
     }
+    class DeclaracionEstructura {
+        - nombre : String
+        - campos : List<Instruccion>
+    }
+    class DeclaracionVariable {
+        - visibilidad : String
+        - tipo : String
+        - nombre : String
+        - valorInicial : Expresion
+    }
     class Funcion {
         - visibilidad : String
         - override : boolean
@@ -127,77 +188,9 @@ package "com.compiladores.ast.instrucciones" #E8F5E9 {
         - parametros : List<Parametro>
         - ambito : Bloque
     }
-    class Constructor {
-        - visibilidad : String
-        - nombre : String
-        - parametros : List<Parametro>
-        - ambito : Bloque
-    }
-    class Parametro {
-        - tipo : String
-        - nombre : String
-        - tipoParametro : TipoParametro
-    }
-    enum TipoParametro {
-        VALOR
-        ARREGLO
-        ESTRUCTURA
-    }
-    class Asignacion {
-        - destino : Expresion
-        - operador : String
-        - valor : Expresion
-    }
     class Impresion {
         - expresiones : List<Expresion>
         - saltoLinea : boolean
-    }
-    class Lectura {
-        - destino : Expresion
-    }
-    class CondicionalSi {
-        - etiqueta : String
-        - condicion : Expresion
-        - entonces : Bloque
-        - sinoSi : List<CondicionalSi>
-        - sino : Bloque
-    }
-    class CondicionalSwitch {
-        - etiqueta : String
-        - expresion : Expresion
-        - casos : List<CasoSwitch>
-        - defecto : Bloque
-    }
-    class CasoSwitch {
-        - etiqueta : String
-        - valor : Expresion
-        - instrucciones : List<Instruccion>
-    }
-    class CicloMientras {
-        - etiqueta : String
-        - condicion : Expresion
-        - ambito : Bloque
-    }
-    class CicloHacer {
-        - etiqueta : String
-        - ambito : Bloque
-        - condicion : Expresion
-    }
-    class CicloPara {
-        - etiqueta : String
-        - inicio : Instruccion
-        - condicion : Expresion
-        - paso : Instruccion
-        - ambito : Bloque
-    }
-    class ControlCiclo {
-        - tipo : String
-    }
-    class Retorno {
-        - valor : Expresion
-    }
-    class LlamadaSuper {
-        - argumentos : List<Expresion>
     }
     class IncrementoDecremento {
         - destino : Expresion
@@ -206,67 +199,635 @@ package "com.compiladores.ast.instrucciones" #E8F5E9 {
     class InstruccionExpresion {
         - expresion : Expresion
     }
-}
-
-package "com.compiladores.visitor" #F3E5F5 {
-    class ConstructorAstPigLatin
-    class ConstructorAstY
-    class ConstructorAstZetariano
-}
-
-package "com.compiladores (generado por ANTLR4)" #EDE7F6 {
-    class piglatinLexer <<generado>>
-    class piglatinParser <<generado>>
-    class piglatinBaseVisitor <<generado>>
-    class zetarianoLexer <<generado>>
-    class zetarianoParser <<generado>>
-    class zetarianoBaseVisitor <<generado>>
-    class yLexer <<generado>>
-    class yParser <<generado>>
-    class yBaseVisitor <<generado>>
-}
-
-package "com.compiladores.servicio" #FFF8E1 {
-    class VerificadorLenguaje {
-        - cargador : CargadorProyecto
-        + verificar(String, Lenguaje, String, File, File) : ResultadoVerificacion
+    class Lectura {
+        - destino : Expresion
     }
-    class CargadorProyecto {
-        - totalTokens : int
-        + cargar(String, Lenguaje, String, File, File, List<ErrorCompilacion>) : ResultadoCarga
-        - cargarImports(...) : Map<String, Programa>
-        - parsearArchivo(...) : Programa
-        - crearTokenStream(...) : CommonTokenStream
-        - crearCapturador(...) : BaseErrorListener
+    class LlamadaSuper {
+        - argumentos : List<Expresion>
     }
-    class Lenguaje <<enumeration>> {
-        PIG_LATIN
-        ZETARIANO
-        Y
-        - extension : String
-        - etiqueta : String
-        {static} + desdeExtension(String) : Lenguaje
+    class Parametro {
+        - tipo : String
+        - nombre : String
+        - tipoParametro : TipoParametro
     }
-    class ResultadoCarga <<record>> {
-        + proyecto : ProyectoAST
-        + totalTokens : int
+    class Programa {
+        - lenguaje : String
+        - paquete : String
+        - imports : List<String>
+        - globales : List<Instruccion>
+        - ambito : List<Instruccion>
+    }
+    class Retorno {
+        - valor : Expresion
+    }
+    enum TipoParametro {
+        VALOR
+        ARREGLO
+        ESTRUCTURA
     }
 }
 
-package "com.compiladores.servicio.modelo" #FFF8E1 {
-    class ErrorCompilacion <<record>> {
-        + tipo : String
-        + archivo : String
-        + linea : int
-        + columna : int
-        + descripcion : String
+package "com.compiladores.c3d" #FCE4EC {
+    class GeneradorC3D {
+        {static} - TAM_MEMORIA : int
+        --
+        + generar(List<Cuarteta>, TablaSimbolos) : String
     }
-    class ResultadoVerificacion <<record>> {
-        + exito : boolean
-        + salidaConsola : String
-        + errores : List<ErrorCompilacion>
-        + simbolos : List<Simbolo>
-        + resumenEstado : String
+}
+
+package "com.compiladores.c3d.base" #FCE4EC {
+    class AnalizadorPilaC3D {
+        + BloqueFuncion(String, Simbolo, List<Cuarteta>) : record
+        {static} + analizar(List<Cuarteta>, TablaSimbolos) : AnalisisPrograma
+        {static} + buscarAmbitoFuncion(Simbolo, TablaSimbolos) : Ambito
+    }
+    class AnalizadorPolimorfismoC3D <<utility>> {
+        {static} + detectarClasesConHerencia(TablaSimbolos) : List<String>
+        {static} + construirOverridesPorMetodo(3 args) : Map<String, Map<Integer, String>>
+        {static} + calcularOffsetCampo(Operando, List<String>) : int
+        {static} + obtenerTamanioTipoCompuesto(String, TablaSimbolos) : int
+    }
+    class ContextoC3D {
+        - tabla : TablaSimbolos
+        - pilas : Map<String, PilaFuncion>
+        - clasesConHerencia : List<String>
+        - overridesPorMetodo : Map<String, Map<Integer, String>>
+        - codigoC3D : StringBuilder
+        - mapaTemporalesSimbolicos : Map<Integer, String>
+        - retornosEtiquetasInternas : Map<String, List<Integer>>
+        - siguienteTemporal : int
+        - siguienteEtiqueta : int
+        - siguienteIdRetorno : int
+        --
+        + esClaseConHerencia(String) : boolean
+        + nuevoTemp() : String
+        + nuevaEtiqueta() : String
+        + nuevoIdRetorno() : int
+        + getTotalTemporales() : int
+        + reiniciarTemporalesFuncion() : void
+        + obtenerTempC3DDeSimbolico(int) : String
+        + registrarRetornoEtiquetaInterna(String, int) : void
+        + emitir(String) : void
+        + emitirEtiqueta(String) : void
+        + emitirComentario(String) : void
+        ... (+16 métodos)
+    }
+    class PilaFuncion {
+        - nombre : String
+        - esMain : boolean
+        - esMetodoOConstructor : boolean
+        - etiquetaSalida : String
+        - posicionesVariables : Map<Simbolo, Integer>
+        - posicionesTemporalesVivos : Map<Integer, Integer>
+        - idsRetorno : List<Integer>
+        - tamanio : int
+        --
+        + asignarVariable(Simbolo) : int
+        + obtenerPosicionVariable(Simbolo) : int
+        + asignarTemporalVivo(int) : int
+        + obtenerPosicionTemporalVivo(int) : Integer
+        + registrarIdRetorno(int) : void
+        + getTamanioSeguro() : int
+    }
+}
+
+package "com.compiladores.c3d.ejecucion" #FCE4EC {
+    class EjecutorC {
+        {static} - compiladorNativoCache : String
+        {static} - nativoVerificado : boolean
+        --
+        + ResultadoEjecucionC(5 args) : record
+        {static} + ejecutar(String, String, long) : ResultadoEjecucionC
+        {static} + ejecutarSoloTccEmbebido(3 args) : ResultadoEjecucionC
+        {static} + iniciarInteractivo(String) : ProcesoC
+        {static} + leerFlujoAsync(InputStream, StringBuilder) : Thread
+    }
+    class ExtractorTinyCC <<utility>> {
+        {static} - dirTccCache : Path
+        --
+        {static} + construirComandoEjecucion(Path) : List<String>
+    }
+}
+
+package "com.compiladores.c3d.emisores" #FCE4EC {
+    class EmisorEntradaSalidaC3D {
+        - ctx : ContextoC3D
+        --
+        + emitirPrint(Cuarteta, boolean, PilaFuncion) : void
+        + emitirRead(Cuarteta, PilaFuncion) : void
+    }
+    class EmisorExpresionesC3D {
+        - ctx : ContextoC3D
+        --
+        + emitirAsignacion(Cuarteta, PilaFuncion) : void
+        + emitirSumaOConcatenacion(Cuarteta, PilaFuncion) : void
+        + emitirAritmetica(Cuarteta, PilaFuncion) : void
+        + emitirMenosUnario(Cuarteta, PilaFuncion) : void
+        + emitirSaltoCondicional(Cuarteta, PilaFuncion) : void
+    }
+    class EmisorHeapC3D {
+        - ctx : ContextoC3D
+        --
+        + emitirNew(Cuarteta, PilaFuncion) : void
+        + emitirGetField(Cuarteta, PilaFuncion) : void
+        + emitirSetField(Cuarteta, PilaFuncion) : void
+        + emitirArrNew(Cuarteta, PilaFuncion) : void
+        + emitirArrGet(Cuarteta, PilaFuncion) : void
+        + emitirArrSet(Cuarteta, PilaFuncion) : void
+        + emitirArrLen(Cuarteta, PilaFuncion) : void
+    }
+    class EmisorLlamadasC3D {
+        - ctx : ContextoC3D
+        --
+        + emitirCall(Cuarteta, List<Operando>, PilaFuncion) : void
+        + emitirReturn(Cuarteta, PilaFuncion, boolean) : void
+    }
+}
+
+package "com.compiladores.c3d.etiquetas" #FCE4EC {
+    class EtiquetasCadenasC3D <<utility>> {
+        {static} + PRINT_STR : String
+        {static} + PRINT_BOOL : String
+        {static} + CONCAT_STR : String
+        {static} + CMP_STR : String
+        {static} + READ_STR : String
+        {static} + READ_CHAR : String
+        --
+        {static} + emitirUsadas(ContextoC3D) : void
+    }
+    class EtiquetasConversionC3D <<utility>> {
+        {static} + INT_TO_STR : String
+        {static} + DEC_TO_STR : String
+        {static} + BOOL_TO_STR : String
+        {static} + CHAR_TO_STR : String
+        --
+        {static} + emitirIntToStr(ContextoC3D, List<Integer>) : void
+        {static} + emitirDecToStr(ContextoC3D, List<Integer>) : void
+        {static} + emitirBoolToStr(ContextoC3D, List<Integer>) : void
+        {static} + emitirCharToStr(ContextoC3D, List<Integer>) : void
+    }
+}
+
+package "com.compiladores.cuartetas" #FCE4EC {
+    class GeneradorCuartetas {
+        - ctx : ContextoCuartetas
+        - consulta : ConsultaSimbolosCuartetas
+        - exprGen : GeneradorExpresiones
+        - declGen : GeneradorDeclaraciones
+        - flujoGen : GeneradorControlFlujo
+        --
+        + generar(ProyectoAST, TablaSimbolos) : List<Cuarteta>
+        + generarInstruccion(Instruccion) : void
+    }
+}
+
+package "com.compiladores.cuartetas.base" #FCE4EC {
+    class ConsultaSimbolosCuartetas {
+        - ctx : ContextoCuartetas
+        --
+        + operandoThis() : Operando
+        + operandoVariable(String) : Operando
+        + operandoCampo(Tipo, String) : Operando
+        + operandoAtributoClaseActual(String) : Operando
+        + esAtributoImplicito(String) : boolean
+        + subrutinaFuncion(String, List<Tipo>) : Operando
+        + subrutinaConstructor(String, List<Tipo>) : Operando
+        + subrutinaMetodo(String, String, List<Tipo>) : Operando
+        + subrutinaDeSimbolo(Simbolo) : Operando
+        + nombreDeSimbolo(Simbolo) : String
+    }
+    class ContextoCuartetas {
+        - tabla : TablaSimbolos
+        - cuartetas : List<Cuarteta>
+        - pilaFin : Deque<Operando>
+        - pilaContinuar : Deque<Operando>
+        - clasesConConstructorAutomatico : List<String>
+        - ambitoActual : Ambito
+        - claseActual : String
+        - contadorTemporales : int
+        - contadorEtiquetas : int
+        --
+        + getJerarquia() : JerarquiaTipos
+        + nuevoTemporal(Tipo) : Operando
+        + nuevaEtiqueta() : Operando
+        + emitir(OpCuarteta, Operando, Operando, Operando) : void
+        + emitirEtiqueta(Operando) : void
+        + emitirSalto(Operando) : void
+        + etiquetaRomper() : Operando
+        + etiquetaContinuar() : Operando
+        + enAmbito(NodoAST, Runnable) : void
+        + enClase(String, Runnable) : void
+        + enCiclo(Operando, Operando, Runnable) : void
+        ... (+4 métodos)
+    }
+}
+
+package "com.compiladores.cuartetas.generadores" #FCE4EC {
+    class GeneradorControlFlujo {
+        - ctx : ContextoCuartetas
+        - exprGen : GeneradorExpresiones
+        - generador : GeneradorCuartetas
+        --
+        + generarSi(CondicionalSi) : void
+        + generarSwitch(CondicionalSwitch) : void
+        + generarMientras(CicloMientras) : void
+        + generarHacer(CicloHacer) : void
+        + generarPara(CicloPara) : void
+        + generarControlCiclo(ControlCiclo) : void
+    }
+    class GeneradorDeclaraciones {
+        - ctx : ContextoCuartetas
+        - exprGen : GeneradorExpresiones
+        - consulta : ConsultaSimbolosCuartetas
+        --
+        + generarVariable(DeclaracionVariable) : void
+        + generarArreglo(DeclaracionArreglo) : void
+        + generarAsignacion(Asignacion) : void
+        + generarIncremento(IncrementoDecremento) : void
+        + inicializarAtributosClase(DeclaracionClase) : void
+        + escribirEnDestino(Expresion, Operando) : void
+    }
+    class GeneradorExpresiones {
+        - ctx : ContextoCuartetas
+        - consulta : ConsultaSimbolosCuartetas
+        - llamadasGen : GeneradorLlamadas
+        --
+        + generar(Expresion) : Operando
+        + generarSalto(Expresion, Operando, Operando) : void
+        + reducirDimensionesATamano(List<Operando>) : Operando
+    }
+    class GeneradorLlamadas {
+        - ctx : ContextoCuartetas
+        - exprGen : GeneradorExpresiones
+        - consulta : ConsultaSimbolosCuartetas
+        --
+        + generarLlamada(Llamada) : Operando
+        + generarNuevoObjeto(NuevoObjeto) : Operando
+        + generarNuevoObjetoEnDestino(NuevoObjeto, Operando) : Operando
+        + generarNuevoArreglo(NuevoArreglo) : Operando
+        + asignarArregloMultidimensional(4 args) : void
+        + generarLlamadaSuper(LlamadaSuper) : void
+    }
+}
+
+package "com.compiladores.cuartetas.modelo" #FCE4EC {
+    class Cuarteta <<record>> {
+        + op : OpCuarteta
+        + arg1 : Operando
+        + arg2 : Operando
+        + resultado : Operando
+        {static} + VACIO : String
+        --
+        + arg1Texto() : String
+        + arg2Texto() : String
+        + resultadoTexto() : String
+        + toString() : String
+    }
+    enum OpCuarteta {
+        SUMA
+        RESTA
+        MULT
+        DIV
+        MOD
+        MENOS
+        ASIG
+        LABEL
+        GOTO
+        IF_IGUAL
+        IF_DIFERENTE
+        IF_MENOR
+        IF_MENOR_IGUAL
+        IF_MAYOR
+        IF_MAYOR_IGUAL
+        ARR_NEW
+        ARR_GET
+        ... (+13 constantes)
+        --
+        {static} + desdeAritmetico(String) : OpCuarteta
+        {static} + desdeSaltoRelacional(String) : OpCuarteta
+        {static} + esRelacional(String) : boolean
+        {static} + esLogico(String) : boolean
+    }
+    class Operando {
+        - categoria : Categoria
+        - valor : Object
+        - tipo : Tipo
+        - simbolo : Simbolo
+        - texto : String
+        - llamadaSuper : boolean
+        --
+        {static} + literal(Object, Tipo) : Operando
+        {static} + entero(int) : Operando
+        {static} + booleano(boolean) : Operando
+        {static} + cadena(String) : Operando
+        {static} + variable(Simbolo) : Operando
+        {static} + temporal(int, Tipo) : Operando
+        {static} + atributo(Simbolo) : Operando
+        {static} + funcion(Simbolo, String) : Operando
+        {static} + metodoSuper(Simbolo, String) : Operando
+        {static} + etiqueta(String) : Operando
+        {static} + referencia(String, Tipo) : Operando
+        ... (+2 métodos)
+    }
+}
+
+package "com.compiladores.graphviz" #EDE7F6 {
+    class DatosGrafoAst {
+        - proyecto : ProyectoAST
+        - arbolesSintacticos : Map<String, ParseTree>
+        --
+        + obtenerNombresArchivos() : List<String>
+        + obtenerPrograma(String) : Programa
+        + obtenerParseTree(String) : ParseTree
+    }
+    class EscritorDot {
+        - sb : StringBuilder
+        - siguienteId : int
+        --
+        + nodo(String, String, String) : int
+        + nodoCaja(String, String) : int
+        + nodoOvalo(String, String) : int
+        + arista(int, int) : void
+        + arista(int, int, String) : void
+        + cerrar() : String
+        {static} + escapar(String) : String
+    }
+    class GeneradorDotAst <<utility>> {
+        {static} - COLOR_PROYECTO : String
+        {static} - COLOR_PROGRAMA : String
+        {static} - COLOR_TIPO : String
+        {static} - COLOR_SUBRUTINA : String
+        {static} - COLOR_INSTRUCCION : String
+        {static} - COLOR_OPERADOR : String
+        {static} - COLOR_EXPRESION : String
+        {static} - COLOR_HOJA : String
+        --
+        {static} + generarProyecto(ProyectoAST) : String
+        {static} + generarPrograma(Programa, String) : String
+    }
+    class GeneradorDotParseTree <<utility>> {
+        {static} - COLOR_PROYECTO : String
+        {static} - COLOR_PRINCIPAL : String
+        {static} - COLOR_MODULO_Y : String
+        {static} - COLOR_MODULO_Z : String
+        {static} - COLOR_REGLA : String
+        {static} - COLOR_TOKEN : String
+        --
+        {static} + generar(ParseTree, String) : String
+        {static} + generarProyecto(DatosGrafoAst) : String
+    }
+    class RenderizadorGraphviz <<utility>> {
+        {static} - inicializado : boolean
+        --
+        {static} + renderizarImagen(String) : BufferedImage
+        {static} + renderizarSvg(String) : String
+    }
+}
+
+package "com.compiladores.riscv" #FFF1F2 {
+    class GeneradorRiscV {
+        + generar(List<Cuarteta>, TablaSimbolos) : String
+    }
+}
+
+package "com.compiladores.riscv.base" #FFF1F2 {
+    class ContextoRiscV {
+        - tabla : TablaSimbolos
+        - marcos : Map<String, MarcoRiscV>
+        - clasesConHerencia : List<String>
+        - overridesPorMetodo : Map<String, Map<Integer, String>>
+        - codigoText : StringBuilder
+        - funcionesUsadas : List<String>
+        - datos : DatosRiscV
+        - memoria : MemoriaRiscV
+        - siguienteEtiqueta : int
+        --
+        + esClaseConHerencia(String) : boolean
+        + nuevaEtiqueta() : String
+        + llamarFuncionInterna(String) : void
+        + emitir(String) : void
+        + emitirEtiqueta(String) : void
+        + emitirComentario(String) : void
+        + emitirLineaVacia() : void
+        {static} + esTipoDecimal(Operando) : boolean
+        {static} + esTipoDecimal(Tipo) : boolean
+        {static} + esTipoEntero(Operando) : boolean
+        {static} + esTipoCadena(Operando) : boolean
+    }
+    class DatosRiscV {
+        - flotantes : Map<Float, String>
+        - cadenas : Map<String, String>
+        - contadorFlotantes : int
+        - contadorCadenas : int
+        --
+        + registrarCadena(String) : String
+        + registrarFlotante(float) : String
+        + construirSeccionData() : String
+    }
+    class MarcoRiscV {
+        - nombre : String
+        - simboloFuncion : Simbolo
+        - esMain : boolean
+        - esMetodoOConstructor : boolean
+        - etiquetaSalida : String
+        - offsetsParametros : List<Integer>
+        - offsetsVariables : Map<Simbolo, Integer>
+        - offsetsTemporales : Map<Integer, Integer>
+        - siguienteOffset : int
+        - tamanoMarco : int
+        --
+        + offsetThis() : int
+        + offsetVariable(Simbolo) : int
+        + offsetTemporal(int) : int
+    }
+    class MemoriaRiscV {
+        - ctx : ContextoRiscV
+        - datos : DatosRiscV
+        --
+        + acceso(String, String, String, int) : void
+        + ajustarSp(int) : void
+        + fijarFramePointer(int) : void
+        + reservarHeapBytes(int) : void
+        + reservarHeapDesdeRegistro(String) : void
+        + cargarEntero(Operando, MarcoRiscV, String) : void
+        + cargarFlotante(Operando, MarcoRiscV, String) : void
+        + guardarOperandoEntero(Operando, String, MarcoRiscV) : void
+        + guardarOperandoFlotante(Operando, String, MarcoRiscV) : void
+        + guardarCrudo(Operando, String, MarcoRiscV) : void
+    }
+}
+
+package "com.compiladores.riscv.ejecucion" #FFF1F2 {
+    class EjecutorRiscV {
+        {static} - RECURSO_RARS : String
+        {static} - rutaRarsCache : Path
+        --
+        + ResultadoEjecucionRiscV(boolean, int, String, String) : record
+        {static} + ejecutar(String, String, long) : ResultadoEjecucionRiscV
+        {static} + iniciarInteractivo(String) : ProcesoRiscV
+    }
+}
+
+package "com.compiladores.riscv.emisores" #FFF1F2 {
+    class EmisorAritmeticaRiscV {
+        - ctx : ContextoRiscV
+        - mem : MemoriaRiscV
+        --
+        + emitirAsignacion(Cuarteta, MarcoRiscV) : void
+        + emitirSumaOConcatenacion(Cuarteta, MarcoRiscV) : void
+        + emitirAritmetica(Cuarteta, MarcoRiscV) : void
+        + emitirMenosUnario(Cuarteta, MarcoRiscV) : void
+        + emitirSaltoCondicional(Cuarteta, MarcoRiscV) : void
+    }
+    class EmisorEntradaSalidaRiscV {
+        - ctx : ContextoRiscV
+        - mem : MemoriaRiscV
+        --
+        + emitirPrint(Cuarteta, boolean, MarcoRiscV) : void
+        + emitirRead(Cuarteta, MarcoRiscV) : void
+    }
+    class EmisorHeapRiscV {
+        - ctx : ContextoRiscV
+        - mem : MemoriaRiscV
+        --
+        + emitirNew(Cuarteta, MarcoRiscV) : void
+        + emitirGetField(Cuarteta, MarcoRiscV) : void
+        + emitirSetField(Cuarteta, MarcoRiscV) : void
+        + emitirArrNew(Cuarteta, MarcoRiscV) : void
+        + emitirArrGet(Cuarteta, MarcoRiscV) : void
+        + emitirArrSet(Cuarteta, MarcoRiscV) : void
+        + emitirArrLen(Cuarteta, MarcoRiscV) : void
+    }
+    class EmisorLlamadasRiscV {
+        - ctx : ContextoRiscV
+        - mem : MemoriaRiscV
+        --
+        + emitirPrologo(MarcoRiscV) : void
+        + emitirEpilogo(MarcoRiscV) : void
+        + emitirCall(Cuarteta, List<Operando>, MarcoRiscV) : void
+        + emitirReturn(Cuarteta, MarcoRiscV, boolean) : void
+    }
+}
+
+package "com.compiladores.riscv.funciones" #FFF1F2 {
+    class FuncionesCadenasRiscV <<utility>> {
+        {static} + PRINT_STR : String
+        {static} + PRINT_BOOL : String
+        {static} + CONCAT_STR : String
+        {static} + CMP_STR : String
+        {static} + READ_STR : String
+        {static} + READ_CHAR : String
+        --
+        {static} + emitirUsadas(ContextoRiscV) : void
+    }
+    class FuncionesConversionRiscV <<utility>> {
+        {static} + INT_TO_STR : String
+        {static} + DEC_TO_STR : String
+        {static} + BOOL_TO_STR : String
+        {static} + CHAR_TO_STR : String
+        --
+        {static} + emitirIntToStr(ContextoRiscV) : void
+        {static} + emitirDecToStr(ContextoRiscV) : void
+        {static} + emitirBoolToStr(ContextoRiscV) : void
+        {static} + emitirCharToStr(ContextoRiscV) : void
+    }
+}
+
+package "com.compiladores.semantico.analizador" #E0F2F1 {
+    class AnalizadorSemantico {
+        - ctx : ContextoSemantico
+        - evaluador : EvaluadorExpresiones
+        --
+        + analizar(3 args) : String
+    }
+    class ContextoSemantico {
+        - tabla : TablaSimbolos
+        - jerarquia : JerarquiaTipos
+        - errores : List<ErrorCompilacion>
+        - traza : TrazaSemantica
+        - archivoActual : String
+        - ambitoActual : Ambito
+        - tipoRetornoEsperado : Tipo
+        - claseActual : String
+        - enConstructor : boolean
+        - ciclosAnidados : int
+        - switchesAnidados : int
+        --
+        + enCiclo() : boolean
+        + puedeRomper() : boolean
+        + enCiclo(Runnable) : void
+        + enSwitch(Runnable) : void
+        + enClase(String, Runnable) : void
+        + enSubrutina(Tipo, boolean, Runnable) : void
+        + enAmbito(NodoAST, Runnable) : void
+        + error(NodoAST, String) : void
+    }
+    class EvaluadorExpresiones {
+        - ctx : ContextoSemantico
+        - resolvedorLlamadas : ResolvedorLlamadas
+        --
+        + evaluar(Expresion, Ambito, String) : Tipo
+        + evaluar(Expresion) : Tipo
+    }
+    class ReglasOperadores <<utility>> {
+        {static} + tipoOperacionBinaria(4 args) : Tipo
+        {static} + tipoOperacionUnaria(String, Tipo) : Tipo
+    }
+    class ResolvedorLlamadas {
+        - evaluador : EvaluadorExpresiones
+        - ctx : ContextoSemantico
+        --
+        + evaluarAccesoAtributo(AccesoAtributo) : Tipo
+        + evaluarLlamada(Llamada) : Tipo
+        + evaluarNuevoObjeto(NuevoObjeto) : Tipo
+        + evaluarNuevoArreglo(NuevoArreglo) : Tipo
+    }
+    class TrazaSemantica {
+        - textoTraza : StringBuilder
+        - nivelSangria : int
+        --
+        + escribirTablaEnTraza(TablaSimbolos) : void
+        + abrirSeccionEnTraza(String) : void
+        + cerrarSeccionEnTraza() : void
+        + escribirPasoEnTraza(String) : void
+        + escribirErrorEnTraza(int, String) : void
+        + obtenerTextoTraza() : String
+    }
+    class ValidadorDeclaraciones <<utility>> {
+        {static} + validarTipoDeclarado(3 args) : boolean
+        {static} + validarEstructura(3 args) : void
+        {static} + validarVariable(3 args) : void
+        {static} + validarArreglo(3 args) : void
+        {static} + validarAsignacion(3 args) : void
+        {static} + validarIncremento(3 args) : void
+        {static} + evaluarConstanteEntera(Expresion) : Integer
+    }
+    class ValidadorPOO <<utility>> {
+        {static} + validarHerencia(DeclaracionClase, ContextoSemantico) : boolean
+        {static} + validarConstructoresHerencia(2 args) : void
+        {static} + validarOverride(4 args) : void
+        {static} + validarLlamadaSuper(3 args) : void
+        {static} + validarVisibilidad(Simbolo, NodoAST, ContextoSemantico) : void
+    }
+    class VerificadorTipos <<utility>> {
+        {static} + ENTERO : Tipo
+        {static} + DECIMAL : Tipo
+        {static} + CARACTER : Tipo
+        {static} + CADENA : Tipo
+        {static} + BOOLEANO : Tipo
+        {static} + VACIO : Tipo
+        {static} + NULO : Tipo
+        --
+        {static} + esEntero(Tipo) : boolean
+        {static} + esDecimal(Tipo) : boolean
+        {static} + esNumerico(Tipo) : boolean
+        {static} + esBooleano(Tipo) : boolean
+        {static} + esCadena(Tipo) : boolean
+        {static} + esCaracter(Tipo) : boolean
+        {static} + esNulo(Tipo) : boolean
+        {static} + esArreglo(Tipo) : boolean
+        {static} + esCompuesto(Tipo) : boolean
+        {static} + sonAsignables(Tipo, Tipo, JerarquiaTipos) : boolean
     }
 }
 
@@ -274,59 +835,45 @@ package "com.compiladores.semantico.constructor" #E0F2F1 {
     class ConstructorTablaSimbolos {
         - tabla : TablaSimbolos
         - archivo : String
+        - paqueteActual : String
+        - errores : List<ErrorCompilacion>
+        - arreglosPendientes : List<ArregloPendiente>
+        --
         + construir(ProyectoAST) : TablaSimbolos
+        + construir(ProyectoAST, List<ErrorCompilacion>) : TablaSimbolos
         + construir(Programa, String) : TablaSimbolos
-        - registrar(Instruccion, CategoriaSimbolo) : void
-        - registrarClase(DeclaracionClase) : void
-        - registrarFuncion(Funcion, CategoriaSimbolo) : void
-        - registrarCuerpoSubrutina(String, List<Parametro>, Bloque) : void
-        - registrarConAmbito(String, Bloque) : void
+        + construir(3 args) : TablaSimbolos
     }
     class FabricaSimbolos <<utility>> {
-        {static} + variable(...) : Simbolo
-        {static} + arreglo(...) : Simbolo
-        {static} + estructura(...) : Simbolo
-        {static} + clase(...) : Simbolo
-        {static} + constructor(...) : Simbolo
-        {static} + funcion(...) : Simbolo
-        {static} + parametro(...) : Simbolo
-        {static} - extraerTipos(List<Parametro>) : List<Tipo>
-        {static} - tipoDeParametro(Parametro) : Tipo
+        {static} + variable(4 args) : Simbolo
+        {static} + arreglo(4 args) : Simbolo
+        {static} + estructura(DeclaracionEstructura, String, String) : Simbolo
+        {static} + clase(DeclaracionClase, String) : Simbolo
+        {static} + constructor(Constructor, String, String) : Simbolo
+        {static} + funcion(Funcion, CategoriaSimbolo, String, String) : Simbolo
+        {static} + parametro(Parametro, String, String) : Simbolo
+        {static} + retorno(Funcion, Tipo, String, String) : Simbolo
+        {static} + extraerTipos(List<Parametro>) : List<Tipo>
+        {static} + tipoDeParametro(Parametro) : Tipo
     }
 }
 
 package "com.compiladores.semantico.tabla" #E0F2F1 {
-    class TablaSimbolos {
-        - ambitoGlobal : Ambito
-        - ambitoActual : Ambito
-        - historial : List<Simbolo>
-        - contadoresAmbitos : Map<String, Integer>
-        + entrarAmbito(String) : void
-        + entrarAmbitoNumerado(String) : void
-        + salirAmbito() : void
-        + nombreAmbitoActual() : String
-        + guardarEnAmbitoActual(Simbolo) : boolean
-        + getHistorial() : List<Simbolo>
-    }
     class Ambito {
         - nombre : String
         - padre : Ambito
         - simbolos : Map<String, Simbolo>
+        - hijos : List<Ambito>
+        --
+        + recolectarSimbolos(List<Simbolo>) : void
         + guardarEnMapaSimbolos(Simbolo) : boolean
+        + buscarEnActual(String) : Simbolo
+        + buscar(String) : Simbolo
+        + buscarPorNombreEnActual(String) : List<Simbolo>
+        + buscarPorNombre(String) : List<Simbolo>
     }
-    class Simbolo {
-        - nombre : String
-        - categoria : CategoriaSimbolo
-        - tipo : Tipo
-        - visibilidad : String
-        - tipoParametro : TipoParametro
-        - tiposParametros : List<Tipo>
-        - ambito : String
-        - archivo : String
-        - linea : int
-        - columna : int
-        - posicion : int
-        + getIdentificador() : String
+    class AsignadorPosiciones {
+        + asignar(TablaSimbolos) : void
     }
     enum CategoriaSimbolo {
         VARIABLE
@@ -339,19 +886,109 @@ package "com.compiladores.semantico.tabla" #E0F2F1 {
         ATRIBUTO
         CONSTRUCTOR
         METODO
+        RETORNO
+    }
+    class Simbolo {
+        - nombre : String
+        - categoria : CategoriaSimbolo
+        - tipo : Tipo
+        - visibilidad : String
+        - tipoParametro : TipoParametro
+        - tiposParametros : List<Tipo>
+        - ambito : String
+        - archivo : String
+        - linea : int
+        - columna : int
+        - id : int
+        ... (+4 atributos)
+        --
+        + getIdentificador() : String
+    }
+    class TablaSimbolos {
+        - ambitoGlobal : Ambito
+        - ambitoActual : Ambito
+        - jerarquiaTipos : JerarquiaTipos
+        - tablaTipos : TablaTipos
+        - contadoresAmbitos : Map<String, Integer>
+        - ambitosPorNodo : Map<NodoAST, Ambito>
+        - simbolosResueltos : Map<NodoAST, Simbolo>
+        --
+        + asociarAmbito(NodoAST, Ambito) : void
+        + obtenerAmbito(NodoAST) : Ambito
+        + asociarSimbolo(NodoAST, Simbolo) : void
+        + obtenerSimboloResuelto(NodoAST) : Simbolo
+        + entrarAmbito(String) : void
+        + entrarAmbitoNumerado(String) : void
+        + salirAmbito() : void
+        + nombreAmbitoActual() : String
+        + guardarEnAmbitoActual(Simbolo) : boolean
+        + getContadoresAmbitos() : Map<String, Integer>
+        + getAmbitosPorNodo() : Map<NodoAST, Ambito>
+        + obtenerTodosLosSimbolos() : List<Simbolo>
     }
 }
 
 package "com.compiladores.semantico.tipos" #E0F2F1 {
+    class EntradaTipo {
+        - id : int
+        - nombre : String
+        - tipoBaseId : Integer
+        - dimension : Integer
+        - minimo : Integer
+        - maximo : Integer
+        - ambito : String
+        - padreId : Integer
+        - tamanio : int
+        --
+        + textoO(Integer) : String
+    }
+    class JerarquiaTipos {
+        - ambitosTipos : Map<String, Ambito>
+        - padresClase : Map<String, String>
+        - paquetesTipos : Map<String, String>
+        --
+        + registrarTipo(String, Ambito) : void
+        + registrarPaquete(String, String) : void
+        + obtenerPaquete(String) : String
+        + mismoPaquete(String, String) : boolean
+        + obtenerAmbito(String) : Ambito
+        + registrarHerencia(String, String) : void
+        + obtenerPadre(String) : String
+        + esSubclaseDe(String, String) : boolean
+        + buscarAtributo(String, String) : Simbolo
+        + getAmbitosTipos() : Map<String, Ambito>
+        + getPadresClase() : Map<String, String>
+        + buscarMetodos(String, String) : List<Simbolo>
+    }
+    class TablaTipos {
+        - entradas : List<EntradaTipo>
+        - porClave : Map<String, EntradaTipo>
+        - porNombreGlobal : Map<String, EntradaTipo>
+        - padresPendientes : Map<String, String>
+        --
+        + registrarClase(String, String, String) : int
+        + registrarEstructura(String, String) : int
+        + registrarArreglo(Tipo, List<Integer>, String) : int
+        + obtenerIdDeTipo(Tipo, String) : int
+        + resolverPadres() : void
+        + buscarPorId(int) : EntradaTipo
+        + buscarPorNombre(String) : EntradaTipo
+        + obtenerTodas() : List<EntradaTipo>
+    }
     class Tipo {
         - base : TipoBase
         - nombreTipo : String
         - dimensiones : int
-        {static} + desdeTexto(String) : Tipo
-        {static} + desdeTexto(String, int) : Tipo
+        --
         {static} + clase(String) : Tipo
         {static} + estructura(String) : Tipo
+        {static} + desdeTexto(String) : Tipo
+        {static} + desdeTexto(String, int) : Tipo
+        + esEntero() : boolean
+        + esDecimal() : boolean
+        + esCadena() : boolean
         + equals(Object) : boolean
+        + hashCode() : int
         + toString() : String
     }
     enum TipoBase {
@@ -364,251 +1001,698 @@ package "com.compiladores.semantico.tipos" #E0F2F1 {
         NULO
         ESTRUCTURA
         CLASE
+        --
         {static} + desdePalabra(String) : TipoBase
     }
 }
 
+package "com.compiladores.servicio" #FFF8E1 {
+    class CargadorProyecto {
+        + ResultadoCarga(3 args) : record
+        + cargar(6 args) : ResultadoCarga
+    }
+    class Compilador {
+        - cargador : CargadorProyecto
+        --
+        + compilar(5 args) : ResultadoCompilacion
+    }
+    enum Lenguaje {
+        PIG_LATIN
+        ZETARIANO
+        Y
+        --
+        {static} + desdeExtension(String) : Lenguaje
+        + toString() : String
+    }
+}
+
+package "com.compiladores.servicio.modelo" #FFF8E1 {
+    class ErrorCompilacion <<record>> {
+        + tipo : String
+        + archivo : String
+        + linea : int
+        + columna : int
+        + descripcion : String
+        {static} + TIPO_LEXICO : String
+        {static} + TIPO_SINTACTICO : String
+        {static} + TIPO_SEMANTICO : String
+        {static} + TIPO_IMPORT : String
+        {static} + TIPO_SISTEMA : String
+        --
+        + toString() : String
+    }
+    class ResultadoCompilacion <<record>> {
+        + exito : boolean
+        + salidaConsola : String
+        + errores : List<ErrorCompilacion>
+        + simbolos : List<Simbolo>
+        + tipos : List<EntradaTipo>
+        + resumenEstado : String
+        + trazaSemantica : String
+        + cuartetas : List<Cuarteta>
+        + codigoC3D : String
+        + codigoRiscV : String
+        + datosAst : DatosGrafoAst
+    }
+}
+
 package "com.compiladores.ui" #E8F4FD {
+    class GestorEjecucion {
+        - panelInferior : PanelInferior
+        - barraEstado : BarraEstado
+        - alMostrarConsola : Runnable
+        - procesoC : EjecutorC.ProcesoC
+        - procesoRiscV : EjecutorRiscV.ProcesoRiscV
+        - detenidoPorUsuario : boolean
+        --
+        + estaActivo() : boolean
+        + ejecutarC(String) : void
+        + ejecutarRiscV(String) : void
+        + detener() : void
+        + detenerSiActivo() : void
+        + enviarEntrada(String) : void
+    }
+    class GestorPanelesUi {
+        - contenedor : JPanel
+        - panelExplorador : JComponent
+        - panelEditor : JComponent
+        - panelConsola : JComponent
+        - tiraExploradorMinimizado : JPanel
+        - barraEditorMinimizado : JPanel
+        - barraConsolaMinimizada : JPanel
+        - panelVacio : JPanel
+        - btnRestaurarExplorador : JButton
+        - btnRestaurarEditor : JButton
+        - btnRestaurarConsola : JButton
+        ... (+9 atributos)
+        --
+        + getContenedor() : JComponent
+        + setAlCambiarVisibilidad(Runnable) : void
+        + setExploradorVisible(boolean) : void
+        + setEditorVisible(boolean) : void
+        + setConsolaVisible(boolean) : void
+        + alternarExplorador() : void
+        + alternarEditor() : void
+        + alternarConsola() : void
+        + restaurarTodo() : void
+    }
     class VentanaPrincipal <<JFrame>> {
+        {static} - TITULO_BASE : String
         - barraSuperior : BarraSuperior
         - panelExplorador : PanelExplorador
         - panelEditor : PanelEditor
         - panelInferior : PanelInferior
         - barraEstado : BarraEstado
-        - verificador : VerificadorLenguaje
-        - archivoActual : File
-        + verificarCodigo() : void
-        - cargarArchivo(File) : void
-        - guardarArchivo() : void
-        - abrirCarpetaDialogo() : void
-        - avisoPendiente(String) : void
+        - gestorPaneles : GestorPanelesUi
+        - gestorArchivos : GestorArchivosUi
+        - gestorEjecucion : GestorEjecucion
+        - compilador : Compilador
+        - ultimaTraza : String
     }
 }
 
-package "com.compiladores.ui.barra" #E3F2FD {
-    class BarraSuperior <<JToolBar>> {
-        - selectorLenguaje : JComboBox<Lenguaje>
-        - selectorTema : JComboBox<String>
-        + getLenguajeSeleccionado() : Lenguaje
-        + seleccionarLenguajePorExtension(String) : void
-    }
+package "com.compiladores.ui.barra" #E8F4FD {
     class BarraEstado <<JPanel>> {
+        - etiquetaEstado : JLabel
+        - etiquetaPosicion : JLabel
+        --
         + setEstado(String, Color) : void
         + setPosicionCursor(int, int) : void
     }
-    class AccionesBarra <<record>>
+    class BarraSuperior <<JToolBar>> {
+        - selectorLenguaje : JComboBox<Lenguaje>
+        - selectorTema : JComboBox<String>
+        - toggleExplorador : JToggleButton
+        - toggleEditor : JToggleButton
+        - toggleConsola : JToggleButton
+        - panelDerecho : JPanel
+        - panelAcciones : JPanel
+        --
+        + actualizarEstadoPaneles(boolean, boolean, boolean) : void
+        + getLenguajeSeleccionado() : Lenguaje
+        + setAlCambiarLenguaje(Consumer<Lenguaje>) : void
+        + seleccionarLenguajePorExtension(String) : void
+    }
 }
 
-package "com.compiladores.ui.explorador" #E3F2FD {
+package "com.compiladores.ui.consola" #E8F4FD {
+    class PanelAstVisual <<JPanel>> {
+        {static} - VISTA_AST : String
+        {static} - VISTA_PARSE : String
+        {static} - ALCANCE_PROYECTO : String
+        - selectorVista : JComboBox<String>
+        - selectorArchivo : JComboBox<String>
+        - btnOrientacion : JButton
+        - lblZoom : JLabel
+        - panelImagen : PanelImagenZoom
+        - areaDot : JTextArea
+        - datosActuales : DatosGrafoAst
+        - dotActual : String
+        ... (+4 atributos)
+        --
+        + mostrarDatos(DatosGrafoAst) : void
+        + getSvgActual() : String
+        + limpiar() : void
+    }
+    class PanelCodigoGenerado <<JPanel>> {
+        - placeholder : String
+        - areaCodigo : JTextArea
+        - lblInfo : JLabel
+        - codigoActual : String
+        --
+        + mostrar(String) : void
+        + limpiar() : void
+    }
+    class PanelConsola <<JPanel>> {
+        - area : JTextArea
+        - barraEntrada : JPanel
+        - campoEntrada : JTextField
+        - alEnviarEntrada : Consumer<String>
+        --
+        + mostrar(String) : void
+        + agregar(String) : void
+        + limpiar() : void
+        + setModoEjecucion(boolean) : void
+    }
+    class PanelCuartetas <<JPanel>> {
+        {static} - COLUMNAS : String[]
+        - modelo : DefaultTableModel
+        - lblConteo : JLabel
+        - ultimasCuartetas : List<Cuarteta>
+        --
+        + mostrar(List<Cuarteta>) : void
+        + limpiar() : void
+    }
+    class PanelErrores <<JPanel>> {
+        {static} - COLUMNAS : String[]
+        - modelo : DefaultTableModel
+        --
+        + mostrar(List<ErrorCompilacion>) : void
+        + limpiar() : void
+    }
+    class PanelImagenZoom <<JPanel>> {
+        {static} - ZOOM_MIN : double
+        {static} - ZOOM_MAX : double
+        {static} - MAX_BLOQUE : int
+        - imagen : BufferedImage
+        - escala : double
+        - offsetX : double
+        - offsetY : double
+        - puntoArrastre : Point
+        - mensajeEstado : String
+        - alCambiarZoom : IntConsumer
+        --
+        + setAlCambiarZoom(IntConsumer) : void
+        + setImagen(BufferedImage) : void
+        + setMensajeEstado(String) : void
+        + acercar() : void
+        + alejar() : void
+        + restablecerZoom() : void
+        + ajustarALaVentana() : void
+        # paintComponent(Graphics) : void
+    }
+    class PanelInferior <<JPanel>> {
+        {static} - TAB_CONSOLA : int
+        {static} - TAB_SIMBOLOS : int
+        {static} - TAB_TIPOS : int
+        {static} - TAB_ERRORES : int
+        {static} - TAB_CUARTETAS : int
+        {static} - TAB_C3D : int
+        {static} - TAB_ASM : int
+        - pestanas : JTabbedPane
+        - panelConsola : PanelConsola
+        - panelSimbolos : PanelTablaSimbolos
+        - panelTipos : PanelTablaTipos
+        ... (+6 atributos)
+        --
+        + mostrarConsola(String) : void
+        + agregarConsola(String) : void
+        + setConsolaEnEjecucion(boolean) : void
+        + setAlEnviarEntradaConsola(Consumer<String>) : void
+        + mostrarErrores(List<ErrorCompilacion>) : void
+        + mostrarSimbolos(List<Simbolo>) : void
+        + mostrarTipos(List<EntradaTipo>) : void
+        + mostrarCuartetas(List<Cuarteta>) : void
+        + mostrarCodigoC3D(String) : void
+        + getCodigoC3DActual() : String
+        + mostrarCodigoRiscV(String) : void
+        ... (+16 métodos)
+    }
+    class PanelTablaSimbolos <<JPanel>> {
+        {static} - COLUMNAS : String[]
+        - modelo : DefaultTableModel
+        --
+        + mostrar(List<Simbolo>) : void
+        + limpiar() : void
+    }
+    class PanelTablaTipos <<JPanel>> {
+        {static} - COLUMNAS : String[]
+        - modelo : DefaultTableModel
+        --
+        + mostrar(List<EntradaTipo>) : void
+        + limpiar() : void
+        + getModelo() : DefaultTableModel
+    }
+}
+
+package "com.compiladores.ui.dialogos" #E8F4FD {
+    class DialogoReportes <<utility>> {
+        {static} + mostrarTabla(Frame, String, DefaultTableModel) : void
+        {static} + mostrarTexto(Frame, String, String) : void
+    }
+    class DialogosArchivo <<utility>> {
+        {static} + pedirNombreArchivo(Component) : String
+        {static} + pedirNombreCarpeta(Component) : String
+        {static} + pedirNuevoNombre(Component, String) : String
+        {static} + confirmarEliminacion(Component, String) : boolean
+        {static} + mostrarAviso(Component, String, String) : void
+    }
+    class GestorArchivosUi {
+        - padre : Component
+        - panelEditor : PanelEditor
+        - barraSuperior : BarraSuperior
+        - panelExplorador : PanelExplorador
+        - barraEstado : BarraEstado
+        - alAsegurarEditorVisible : Runnable
+        --
+        + getArchivoActual() : File
+        + cargarArchivo(File) : void
+        + guardarArchivo() : void
+        + guardarArchivoComo() : void
+        + abrirArchivoDialogo() : void
+        + abrirCarpetaDialogo() : void
+        + nuevoArchivoEnExplorador() : void
+        + nuevaCarpetaEnExplorador() : void
+        + renombrarEnExplorador() : void
+        + eliminarEnExplorador() : void
+        + descargarProyectoZip() : void
+        + descargarSeleccionadoZip() : void
+    }
+    class UtilidadArchivos <<utility>> {
+        {static} + crearArchivo(File, String) : File
+        {static} + crearCarpeta(File, String) : File
+        {static} + renombrar(File, String) : File
+        {static} + eliminarRecursivo(File) : void
+        {static} + comprimirEnZip(File, File) : void
+    }
+}
+
+package "com.compiladores.ui.editor" #E8F4FD {
+    class AreaCodigo <<JTextPane>> {
+        {static} - ESPACIOS_POR_TAB : int
+        {static} - CANTIDAD_TABS : int
+        - ultimaLineaPintada : int
+        - alCambiarTema : Runnable
+        --
+        + setAlCambiarTema(Runnable) : void
+        + aplicarColoresTema() : void
+        + updateUI() : void
+        + setFont(Font) : void
+        + getScrollableTracksViewportWidth() : boolean
+        # paintComponent(Graphics) : void
+        + getTextoDocumento() : String
+        + getCantidadLineas() : int
+        + getLineaDePosicion(int) : int
+        + getInicioLinea(int) : int
+        + getFinLinea(int) : int
+        + configurarTabulacion(Font) : void
+    }
+    class AtajosEditor {
+    }
+    class BarraBusqueda <<JPanel>> {
+        - editor : AreaCodigo
+        - campoTexto : JTextField
+        - etiquetaResultado : JLabel
+        --
+        + abrir() : void
+        + cerrar() : void
+    }
+    class NumeroLinea <<JPanel>> {
+        {static} - PAD_IZQ : int
+        {static} - PAD_DER : int
+        {static} - DIGITOS_MIN : int
+        - editor : AreaCodigo
+        - digitosActuales : int
+        - ultimaLineaActiva : int
+        - actualizacionPendiente : boolean
+        --
+        + actualizarFuente(Font) : void
+        + sincronizar() : void
+        + getPreferredSize() : Dimension
+        # paintComponent(Graphics) : void
+        + insertUpdate(DocumentEvent) : void
+        + removeUpdate(DocumentEvent) : void
+        + changedUpdate(DocumentEvent) : void
+        + caretUpdate(CaretEvent) : void
+    }
+    class PanelEditor <<JPanel>> {
+        - pestanas : JTabbedPane
+        - lenguajeDefecto : Lenguaje
+        - alMoverCursor : BiConsumer<Integer, Integer>
+        - alCambiarArchivoActivo : Consumer<File>
+        - alMinimizar : Runnable
+        --
+        + buscarIndiceArchivo(File) : int
+        + enfocarSiAbierto(File) : boolean
+        + abrirArchivo(File, String) : void
+        + nuevaPestana() : void
+        + cerrarPestanaActiva() : void
+        + cerrarPestana(int) : void
+        + cerrarPestana(int, boolean) : void
+        + limpiarPestanaActiva() : void
+        + getArchivoActual() : File
+        + setArchivoActual(File) : void
+        + marcarGuardadoActual() : void
+        ... (+8 métodos)
+    }
+    class PestanaEditor <<JPanel>> {
+        {static} - TAMANO_BASE : int
+        {static} - TAMANO_MIN : int
+        {static} - TAMANO_MAX : int
+        {static} - RETARDO_RESALTADO_MS : int
+        - archivo : File
+        - lenguaje : Lenguaje
+        - areaCodigo : AreaCodigo
+        - numeroLinea : NumeroLinea
+        - scroll : JScrollPane
+        - resaltador : ResaltadorSintaxis
+        - temporizadorResaltado : Timer
+        ... (+7 atributos)
+        --
+        + setArchivo(File) : void
+        + setLenguajeManual(Lenguaje) : void
+        + notificarCursor() : void
+        + getCodigo() : String
+        + setCodigo(String) : void
+        + marcarGuardado() : void
+        + esVaciaSinTitulo() : boolean
+        + coincideCon(File) : boolean
+        + getTituloPestana() : String
+        + getTooltipRuta() : String
+        + enfocar() : void
+    }
+}
+
+package "com.compiladores.ui.editor.resaltado" #E8F4FD {
+    class PaletaCodigo <<utility>> {
+        {static} - ESTILO_PALABRA_CLAVE : AttributeSet
+        {static} - ESTILO_TIPO : AttributeSet
+        {static} - ESTILO_FUNCION : AttributeSet
+        {static} - ESTILO_LITERAL : AttributeSet
+        {static} - ESTILO_REFERENCIA : AttributeSet
+        {static} - ESTILO_SECCION : AttributeSet
+        {static} - ESTILO_COMENTARIO_OSCURO : AttributeSet
+        {static} - ESTILO_COMENTARIO_CLARO : AttributeSet
+        --
+        {static} + colorFondo() : Color
+        {static} + colorLineaActual() : Color
+        {static} + colorSeleccion() : Color
+        {static} + colorTextoNormal() : Color
+        {static} + colorTextoSeleccionado() : Color
+        {static} + colorCursor() : Color
+        {static} + colorBordeGutter() : Color
+        {static} + colorGutterNormal() : Color
+        {static} + colorGutterActivo() : Color
+        {static} + estilo(CategoriaEstilo) : AttributeSet
+    }
+    class ResaltadorSintaxis {
+        + resaltar(StyledDocument, Lenguaje) : void
+    }
+}
+
+package "com.compiladores.ui.explorador" #E8F4FD {
+    class MenuContextualExplorador <<JPopupMenu>> {
+    }
     class PanelExplorador <<JPanel>> {
+        - modelo : DefaultTreeModel
         - arbol : JTree
         - carpetaRaiz : File
+        - alMinimizar : Runnable
+        --
+        + setAlMinimizar(Runnable) : void
         + cargarCarpeta(File) : void
         + recargar() : void
         + getArchivoSeleccionado() : File
     }
-    class MenuContextualExplorador <<JPopupMenu>>
-    class AccionesExplorador <<record>>
-    class RendererArchivo <<TreeCellRenderer>>
-}
-
-package "com.compiladores.ui.editor" #E3F2FD {
-    class PanelEditor <<JPanel>> {
-        - areaCodigo : JTextArea
-        - numeroLinea : NumeroLinea
-        - undoManager : UndoManager
-        + getCodigo() : String
-        + setCodigo(String) : void
-        + setNombreArchivo(String) : void
-    }
-    class NumeroLinea <<JTextArea>>
-    class BarraBusqueda <<JPanel>> {
-        + abrir() : void
-        + cerrar() : void
-        - buscar(boolean, boolean) : void
-    }
-    class AtajosEditor <<utility>>
-}
-
-package "com.compiladores.ui.consola" #E3F2FD {
-    class PanelInferior <<JPanel>> {
-        - pestanas : JTabbedPane
-        + mostrarConsola(String) : void
-        + mostrarErrores(List<ErrorCompilacion>) : void
-        + mostrarSimbolos(List<Simbolo>) : void
-        + limpiar() : void
-        + getModeloSimbolos() : DefaultTableModel
-        + getModeloTipos() : DefaultTableModel
-        + getModeloErrores() : DefaultTableModel
-    }
-    class PanelConsola <<JPanel>>
-    class PanelTablaSimbolos <<JPanel>>
-    class PanelTablaTipos <<JPanel>>
-    class PanelErrores <<JPanel>>
-    class PanelCodigoC3D <<JPanel>> {
-        <<reservado: próxima fase>>
-    }
-    class PanelAssembler <<JPanel>> {
-        <<reservado: próxima fase>>
-    }
-    class PanelAstVisual <<JPanel>> {
-        <<reservado: próxima fase>>
+    class RendererArchivo <<DefaultTreeCellRenderer>> {
+        {static} - BORDE_SELECCIONADO : Border
+        {static} - BORDE_NORMAL : Border
+        --
+        + getTreeCellRendererComponent(7 args) : Component
     }
 }
 
-package "com.compiladores.ui.dialogos" #E3F2FD {
-    class DialogoNuevoProyecto <<JDialog>> {
-        - campoNombre : JTextField
-        - campoUbicacion : JTextField
-        - confirmado : boolean
-        + isConfirmado() : boolean
-        + getNombreProyecto() : String
-        + getUbicacion() : String
-    }
-    class DialogoReportes <<utility>>
-    class DialogosArchivo <<utility>>
-}
-
-package "com.compiladores.ui.tema / ui.util" #E3F2FD {
+package "com.compiladores.ui.tema" #E8F4FD {
     class TemaUi <<utility>> {
-        + VERDE_ACENTO : Color
-        + ROJO_DESTRUCTIVO : Color
-        + FUENTE_CODIGO : Font
+        {static} + VERDE_ACENTO : Color
+        {static} + ROJO_DESTRUCTIVO : Color
+        {static} + ROJO_DESTRUCTIVO_OSCURO : Color
+        {static} + FUENTE_UI : Font
+        {static} + FUENTE_UI_BOLD : Font
+        {static} + FUENTE_CODIGO : Font
+        {static} + TEMA_POR_DEFECTO : String
+        {static} - TEMAS : Map<String, Runnable>
+        --
         {static} + aplicarTema() : void
-        {static} + cambiarTema(String) : void
         {static} + nombresTemas() : String[]
+        {static} + cambiarTema(String) : void
+        {static} + colorTextoPrimario() : Color
+        {static} + colorTextoSecundario() : Color
+        {static} + colorDestructivo() : Color
     }
-    class FabricaComponentes <<utility>>
-    class AtajosUi <<utility>>
+}
+
+package "com.compiladores.ui.util" #E8F4FD {
+    class AtajosUi <<utility>> {
+        {static} + registrar(JComponent, int, String, Runnable, String...) : void
+    }
+    class FabricaComponentes <<utility>> {
+        {static} - TAMANO_ICONO : int
+        --
+        {static} + icono(Feather) : Icon
+        {static} + icono(Feather, int, Color) : Icon
+        {static} + iconoDinamico(Feather, int, Supplier<Color>) : Icon
+        {static} + botonPrimario(String, Feather, Runnable) : JButton
+        {static} + botonDestructivo(String, Feather, Runnable) : JButton
+        {static} + botonSecundario(String, Feather, Runnable) : JButton
+        {static} + botonMenu(String, Feather, JPopupMenu) : JButton
+        {static} + itemMenu(String, Feather, Runnable) : JMenuItem
+        {static} + botonIcono(String, Feather, Runnable) : JButton
+        {static} + botonAlternarIcono(4 args) : JToggleButton
+        {static} + scrollLimpio(JComponent) : JScrollPane
+        ... (+5 métodos)
+    }
+}
+
+package "com.compiladores.visitor" #F3E5F5 {
+    class ConstructorAstPigLatin {
+        + visitPrograma(piglatinParser.ProgramaContext) : NodoAST
+        + visitBloque(piglatinParser.BloqueContext) : NodoAST
+        + visitInstDeclaracionVariable(...) : NodoAST
+        + visitInstDeclaracionArreglo(...) : NodoAST
+        + visitInstAsignacion(...) : NodoAST
+        + visitInstImpresion(...) : NodoAST
+        + ... (+50 métodos visit*)
+    }
+    class ConstructorAstY {
+        # aggregateResult(NodoAST, NodoAST) : NodoAST
+        + visitPrograma(yParser.ProgramaContext) : NodoAST
+        + visitDeclaracionEstructura(...) : NodoAST
+        + visitCampoEstructura(yParser.CampoEstructuraContext) : NodoAST
+        + visitDeclaracionFuncion(...) : NodoAST
+        + visitBloque(yParser.BloqueContext) : NodoAST
+        + visitInstAcceso(yParser.InstAccesoContext) : NodoAST
+        + ... (+32 métodos visit*)
+    }
+    class ConstructorAstZetariano {
+        # aggregateResult(NodoAST, NodoAST) : NodoAST
+        + visitPrograma(zetarianoParser.ProgramaContext) : NodoAST
+        + visitDeclaracionClase(...) : NodoAST
+        + visitDeclaracionAtributo(...) : NodoAST
+        + visitConstructor(zetarianoParser.ConstructorContext) : NodoAST
+        + visitMetodo(zetarianoParser.MetodoContext) : NodoAST
+        + visitBloque(zetarianoParser.BloqueContext) : NodoAST
+        + ... (+37 métodos visit*)
+    }
 }
 
 NodoAST <|-- Expresion
 NodoAST <|-- Instruccion
 NodoAST <|-- ProyectoAST
-NodoAST <|-- Parametro
-NodoAST <|-- CasoSwitch
-
-Expresion <|-- Identificador
-Expresion <|-- Literal
-Expresion <|-- ListaValores
-Expresion <|-- OperacionBinaria
-Expresion <|-- OperacionUnaria
-Expresion <|-- AccesoMiembro
+Expresion <|-- AccesoAtributo
 Expresion <|-- AccesoIndice
-Expresion <|-- Llamada
-Expresion <|-- NuevoObjeto
-Expresion <|-- NuevoArreglo
 Expresion <|-- ExpresionLectura
 Expresion <|-- ExpresionTernaria
-
-Instruccion <|-- Programa
-Instruccion <|-- Bloque
-Instruccion <|-- DeclaracionVariable
-Instruccion <|-- DeclaracionArreglo
-Instruccion <|-- DeclaracionEstructura
-Instruccion <|-- DeclaracionClase
-Instruccion <|-- Funcion
-Instruccion <|-- Constructor
+Expresion <|-- Identificador
+Expresion <|-- ListaValores
+Expresion <|-- Literal
+Expresion <|-- Llamada
+Expresion <|-- NuevoArreglo
+Expresion <|-- NuevoObjeto
+Expresion <|-- OperacionBinaria
+Expresion <|-- OperacionUnaria
 Instruccion <|-- Asignacion
-Instruccion <|-- Impresion
-Instruccion <|-- Lectura
+Instruccion <|-- Bloque
+NodoAST <|-- CasoSwitch
+Instruccion <|-- CicloHacer
+Instruccion <|-- CicloMientras
+Instruccion <|-- CicloPara
 Instruccion <|-- CondicionalSi
 Instruccion <|-- CondicionalSwitch
-Instruccion <|-- CicloMientras
-Instruccion <|-- CicloHacer
-Instruccion <|-- CicloPara
+Instruccion <|-- Constructor
 Instruccion <|-- ControlCiclo
-Instruccion <|-- Retorno
-Instruccion <|-- LlamadaSuper
+Instruccion <|-- DeclaracionArreglo
+Instruccion <|-- DeclaracionClase
+Instruccion <|-- DeclaracionEstructura
+Instruccion <|-- DeclaracionVariable
+Instruccion <|-- Funcion
+Instruccion <|-- Impresion
 Instruccion <|-- IncrementoDecremento
 Instruccion <|-- InstruccionExpresion
-
-ProyectoAST *-- "1" Programa : principal
-ProyectoAST *-- "0..*" Programa : modulos
-Bloque o-- "0..*" Instruccion : instrucciones
-DeclaracionVariable --> Expresion : valorInicial
-DeclaracionArreglo --> Expresion : dimensiones / valorInicial
-DeclaracionClase o-- "0..*" DeclaracionVariable : atributos
-DeclaracionClase o-- "0..*" Constructor : constructores
-DeclaracionClase o-- "0..*" Funcion : metodos
-Funcion o-- "0..*" Parametro : parametros
-Funcion *-- Bloque : ambito
-Constructor o-- "0..*" Parametro : parametros
-Constructor *-- Bloque : ambito
-Parametro --> TipoParametro
-CondicionalSi *-- Bloque : entonces / sino
-CondicionalSi o-- "0..*" CondicionalSi : sinoSi
-CondicionalSwitch o-- "0..*" CasoSwitch : casos
-CicloPara *-- Bloque : ambito
-Asignacion --> Expresion : destino / valor
-Impresion o-- "1..*" Expresion : expresiones
-Retorno --> Expresion : valor
-OperacionBinaria --> Expresion : izquierda / derecha
-OperacionUnaria --> Expresion : operando
-AccesoMiembro --> Expresion : objeto
-AccesoIndice --> Expresion : arreglo / indice
-Llamada --> Expresion : funcion
-Llamada o-- "0..*" Expresion : argumentos
-NuevoObjeto o-- "0..*" Expresion : argumentos
-NuevoArreglo o-- "0..*" Expresion : dimensiones
-ListaValores o-- "0..*" Expresion : elementos
-ExpresionTernaria --> Expresion
-
-piglatinBaseVisitor <|-- ConstructorAstPigLatin
-yBaseVisitor <|-- ConstructorAstY
-zetarianoBaseVisitor <|-- ConstructorAstZetariano
-YIndentTokenSource ..> yLexer : envuelve
-YIndentTokenSource ..> yParser : INDENT / DEDENT
-
-VentanaPrincipal --> VerificadorLenguaje : verificar()
-VerificadorLenguaje --> CargadorProyecto : cargar()
-VerificadorLenguaje --> ConstructorTablaSimbolos : construir()
-VerificadorLenguaje ..> ResultadoVerificacion : produce
-CargadorProyecto --> Lenguaje : desdeExtension()
-CargadorProyecto --> YIndentTokenSource
-CargadorProyecto --> ConstructorAstPigLatin
-CargadorProyecto --> ConstructorAstY
-CargadorProyecto --> ConstructorAstZetariano
-CargadorProyecto ..> ProyectoAST : produce
-CargadorProyecto ..> ErrorCompilacion : reporta
-ResultadoVerificacion o-- ErrorCompilacion
-ResultadoVerificacion o-- Simbolo
-
-ConstructorTablaSimbolos --> TablaSimbolos : llena
-ConstructorTablaSimbolos --> FabricaSimbolos : usa
-ConstructorTablaSimbolos ..> CategoriaSimbolo
-TablaSimbolos *-- Ambito : ambitoGlobal / ambitoActual
-Ambito o-- "0..*" Simbolo : simbolos
-Simbolo --> Tipo
-Simbolo --> CategoriaSimbolo
-Simbolo --> TipoParametro
-Tipo --> TipoBase
-
+Instruccion <|-- Lectura
+Instruccion <|-- LlamadaSuper
+NodoAST <|-- Parametro
+Instruccion <|-- Programa
+Instruccion <|-- Retorno
+App ..> TemaUi
+App ..> VentanaPrincipal
 VentanaPrincipal *-- BarraSuperior
 VentanaPrincipal *-- BarraEstado
 VentanaPrincipal *-- PanelExplorador
 VentanaPrincipal *-- PanelEditor
 VentanaPrincipal *-- PanelInferior
-BarraSuperior ..> AccionesBarra : recibe
-BarraSuperior ..> Lenguaje : selector
+VentanaPrincipal *-- GestorPanelesUi
+VentanaPrincipal *-- GestorArchivosUi
+VentanaPrincipal *-- GestorEjecucion
+VentanaPrincipal --> Compilador
+VentanaPrincipal ..> DialogoReportes
+VentanaPrincipal ..> AtajosUi
+GestorEjecucion --> EjecutorC
+GestorEjecucion --> EjecutorRiscV
+GestorEjecucion --> PanelInferior
+GestorEjecucion --> BarraEstado
+GestorArchivosUi ..> UtilidadArchivos
+GestorArchivosUi ..> DialogosArchivo
+GestorArchivosUi --> PanelExplorador
+GestorArchivosUi --> PanelEditor
 PanelExplorador *-- MenuContextualExplorador
-PanelExplorador ..> AccionesExplorador : recibe
-PanelExplorador ..> RendererArchivo : usa
-PanelEditor *-- NumeroLinea
-PanelEditor *-- BarraBusqueda
-PanelEditor ..> AtajosEditor
+PanelExplorador ..> RendererArchivo
+BarraSuperior ..> Lenguaje
+BarraSuperior ..> TemaUi
+PanelEditor *-- PestanaEditor
+PestanaEditor *-- AreaCodigo
+PestanaEditor *-- NumeroLinea
+PestanaEditor *-- BarraBusqueda
+PestanaEditor *-- ResaltadorSintaxis
+PestanaEditor ..> AtajosEditor
+ResaltadorSintaxis ..> PaletaCodigo
 PanelInferior *-- PanelConsola
 PanelInferior *-- PanelTablaSimbolos
 PanelInferior *-- PanelTablaTipos
 PanelInferior *-- PanelErrores
-PanelInferior *-- PanelCodigoC3D
-PanelInferior *-- PanelAssembler
+PanelInferior *-- PanelCuartetas
+PanelInferior *-- PanelCodigoGenerado : C3D y RISC-V
 PanelInferior *-- PanelAstVisual
-VentanaPrincipal ..> DialogoNuevoProyecto
-VentanaPrincipal ..> DialogoReportes
-VentanaPrincipal ..> DialogosArchivo
-VentanaPrincipal ..> TemaUi
-VentanaPrincipal ..> FabricaComponentes
-VentanaPrincipal ..> AtajosUi
+PanelAstVisual *-- PanelImagenZoom
+PanelAstVisual ..> GeneradorDotAst
+PanelAstVisual ..> GeneradorDotParseTree
+PanelAstVisual ..> RenderizadorGraphviz
+PanelInferior ..> FabricaComponentes
+Compilador *-- CargadorProyecto
+Compilador ..> ConstructorTablaSimbolos
+Compilador ..> AsignadorPosiciones
+Compilador ..> AnalizadorSemantico
+Compilador ..> GeneradorCuartetas
+Compilador ..> GeneradorC3D
+Compilador ..> GeneradorRiscV
+Compilador ..> DatosGrafoAst
+Compilador ..> ResultadoCompilacion
+ResultadoCompilacion o-- ErrorCompilacion
+ResultadoCompilacion o-- Simbolo
+ResultadoCompilacion o-- EntradaTipo
+ResultadoCompilacion o-- Cuarteta
+ResultadoCompilacion o-- DatosGrafoAst
+CargadorProyecto ..> Lenguaje
+CargadorProyecto ..> YIndentTokenSource
+CargadorProyecto ..> ConstructorAstPigLatin
+CargadorProyecto ..> ConstructorAstY
+CargadorProyecto ..> ConstructorAstZetariano
+CargadorProyecto ..> ProyectoAST
+CargadorProyecto ..> ErrorCompilacion
+ProyectoAST *-- Programa
+Parametro --> TipoParametro
+CondicionalSwitch *-- CasoSwitch
+DeclaracionClase *-- Constructor
+DeclaracionClase *-- Funcion
+Funcion *-- Parametro
+Constructor *-- Parametro
+Funcion *-- Bloque
+Constructor *-- Bloque
+CondicionalSi *-- Bloque
+CicloMientras *-- Bloque
+CicloHacer *-- Bloque
+CicloPara *-- Bloque
+ConstructorAstPigLatin ..> ProyectoAST
+ConstructorAstY ..> Programa
+ConstructorAstZetariano ..> Programa
+ConstructorTablaSimbolos --> TablaSimbolos
+ConstructorTablaSimbolos ..> FabricaSimbolos
+AsignadorPosiciones ..> TablaSimbolos
+TablaSimbolos *-- Ambito
+TablaSimbolos *-- TablaTipos
+TablaSimbolos *-- JerarquiaTipos
+TablaTipos o-- EntradaTipo
+Ambito o-- Simbolo
+Simbolo --> Tipo
+Simbolo --> CategoriaSimbolo
+Tipo --> TipoBase
+AnalizadorSemantico *-- ContextoSemantico
+AnalizadorSemantico *-- EvaluadorExpresiones
+AnalizadorSemantico ..> ValidadorDeclaraciones
+AnalizadorSemantico ..> ValidadorPOO
+EvaluadorExpresiones *-- ResolvedorLlamadas
+EvaluadorExpresiones ..> ReglasOperadores
+EvaluadorExpresiones ..> VerificadorTipos
+ContextoSemantico *-- TrazaSemantica
+ContextoSemantico --> TablaSimbolos
+GeneradorCuartetas *-- ContextoCuartetas
+GeneradorCuartetas *-- ConsultaSimbolosCuartetas
+GeneradorCuartetas *-- GeneradorExpresiones
+GeneradorCuartetas *-- GeneradorDeclaraciones
+GeneradorCuartetas *-- GeneradorControlFlujo
+GeneradorExpresiones *-- GeneradorLlamadas
+ContextoCuartetas o-- Cuarteta
+Cuarteta --> OpCuarteta
+Cuarteta --> Operando
+GeneradorC3D ..> AnalizadorPilaC3D
+GeneradorC3D *-- ContextoC3D
+GeneradorC3D *-- EmisorExpresionesC3D
+GeneradorC3D *-- EmisorHeapC3D
+GeneradorC3D *-- EmisorLlamadasC3D
+GeneradorC3D *-- EmisorEntradaSalidaC3D
+GeneradorC3D ..> EtiquetasCadenasC3D
+EtiquetasCadenasC3D ..> EtiquetasConversionC3D
+AnalizadorPilaC3D ..> AnalizadorPolimorfismoC3D
+EmisorHeapC3D ..> AnalizadorPolimorfismoC3D
+ContextoC3D o-- PilaFuncion
+EjecutorC ..> ExtractorTinyCC
+GeneradorRiscV ..> AnalizadorPilaC3D
+GeneradorRiscV *-- ContextoRiscV
+GeneradorRiscV *-- EmisorAritmeticaRiscV
+GeneradorRiscV *-- EmisorHeapRiscV
+GeneradorRiscV *-- EmisorLlamadasRiscV
+GeneradorRiscV *-- EmisorEntradaSalidaRiscV
+GeneradorRiscV ..> FuncionesCadenasRiscV
+FuncionesCadenasRiscV ..> FuncionesConversionRiscV
+EmisorAritmeticaRiscV ..> FuncionesConversionRiscV
+EmisorHeapRiscV ..> AnalizadorPolimorfismoC3D
+ContextoRiscV *-- DatosRiscV
+ContextoRiscV *-- MemoriaRiscV
+ContextoRiscV o-- MarcoRiscV
+EjecutorRiscV ..> EjecutorC : leerFlujoAsync
+GeneradorDotAst ..> EscritorDot
+GeneradorDotParseTree ..> EscritorDot
+GeneradorDotAst ..> DatosGrafoAst
+GeneradorDotParseTree ..> DatosGrafoAst
 
 @enduml
