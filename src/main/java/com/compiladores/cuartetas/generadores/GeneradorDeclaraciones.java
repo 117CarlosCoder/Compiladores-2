@@ -16,6 +16,7 @@ import com.compiladores.semantico.analizador.ReglasOperadores;
 import com.compiladores.semantico.tabla.Ambito;
 import com.compiladores.semantico.tabla.Simbolo;
 import com.compiladores.semantico.tipos.Tipo;
+import com.compiladores.semantico.tipos.TipoBase;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,6 +40,8 @@ public class GeneradorDeclaraciones {
             Ambito ambStruct = ctx.getJerarquia().obtenerAmbito(dv.getTipo());
             if (ambStruct != null && ambStruct.getNombre().startsWith("struct:")) {
                 inicializarEstructuraPorDefecto(dest, dv.getTipo(), ambStruct);
+            } else if (esTipoReferenciaNoEstructura(dest.getTipo())) {
+                ctx.emitir(OpCuarteta.ASIG, Operando.nulo(), null, dest);
             }
             return;
         }
@@ -82,7 +85,12 @@ public class GeneradorDeclaraciones {
             }
         }
 
-        if (da.getValorInicial() == null) return;
+        if (da.getValorInicial() == null) {
+            if (da.getDimensiones().isEmpty()) {
+                ctx.emitir(OpCuarteta.ASIG, Operando.nulo(), null, destArreglo);
+            }
+            return;
+        }
 
         if (da.getValorInicial() instanceof ListaValores lista) {
             if (da.getDimensiones().isEmpty()) {
@@ -176,6 +184,13 @@ public class GeneradorDeclaraciones {
             }
             default -> { }
         }
+    }
+
+    private static boolean esTipoReferenciaNoEstructura(Tipo tipo) {
+        if (tipo == null) return false;
+        return tipo.getDimensiones() > 0
+                || tipo.getBase() == TipoBase.CLASE
+                || tipo.getBase() == TipoBase.CADENA;
     }
 
     private void inicializarEstructuraPorDefecto(Operando destino, String nombreStruct, Ambito ambStruct) {

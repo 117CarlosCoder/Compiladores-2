@@ -51,9 +51,6 @@ public class TablaTipos {
                 && tamaniosDimensiones.stream().allMatch(t -> t != null && t > 0);
 
         if (dimensionesFijas) {
-            // Arreglos con tamaño literal fijo: anida desde la dimensión interna a la externa
-            // Ej. ENTERO[3] -> dim=1, min=0, max=2, tam=3
-            // Ej. ENTERO[2][2] -> primero ENTERO[2] (tam=2), luego ENTERO[2][2] (tipoBase=id(ENTERO[2]), dim=2, min=0, max=1, tam=4)
             int actualBaseId = baseId;
             int tamActual = tamBase;
             StringBuilder sufijo = new StringBuilder();
@@ -78,7 +75,7 @@ public class TablaTipos {
             return actualBaseId;
         }
 
-        // Arreglo dinámico sin tamaño fijo en la declaración (ej. int[] en Zetariano o [] entero en Y?)
+        // Arreglo dinámico sin tamaño fijo en la declaración
         int dims = Math.max(1, tipoElementoBase.getDimensiones());
         String nombreDinamico = nombreRaiz + "[]".repeat(dims);
         EntradaTipo existente = buscarPorNombreYAmbito(nombreDinamico, ambito);

@@ -11,6 +11,7 @@ import com.compiladores.semantico.analizador.VerificadorTipos;
 import com.compiladores.semantico.tipos.Tipo;
 import lombok.Getter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class GeneradorExpresiones {
@@ -91,17 +92,6 @@ public class GeneradorExpresiones {
         Operando val = generar(cond);
         ctx.emitir(OpCuarteta.IF_IGUAL, val, Operando.booleano(true), lVerdadero);
         ctx.emitirSalto(lFalso);
-    }
-
-    public Operando reducirDimensionesATamano(List<Operando> dims) {
-        if (dims == null || dims.isEmpty()) return Operando.entero(0);
-        Operando total = dims.getFirst();
-        for (int i = 1; i < dims.size(); i++) {
-            Operando temp = ctx.nuevoTemporal(VerificadorTipos.ENTERO);
-            ctx.emitir(OpCuarteta.MULT, total, dims.get(i), temp);
-            total = temp;
-        }
-        return total;
     }
 
     private Operando crearLiteral(Literal lit) {
@@ -222,18 +212,35 @@ public class GeneradorExpresiones {
     }
 
     private Operando generarLectura() {
-        Operando temp = ctx.nuevoTemporal(null);
+        Operando temp = ctx.nuevoTemporal(VerificadorTipos.CADENA);
         ctx.emitir(OpCuarteta.READ, null, null, temp);
         return temp;
     }
 
     private Operando generarListaComoArreglo(ListaValores lista) {
         List<Expresion> elementos = lista.getElementos();
-        Operando temp = ctx.nuevoTemporal(null);
-        ctx.emitir(OpCuarteta.ARR_NEW, Operando.referencia("LISTA", null), Operando.entero(elementos.size()), temp);
-        for (int i = 0; i < elementos.size(); i++) {
-            Operando val = generar(elementos.get(i));
-            ctx.emitir(OpCuarteta.ARR_SET, val, Operando.entero(i), temp);
+        List<Operando> valores = new ArrayList<>(elementos.size());
+        Tipo tipoElem = null;
+        for (Expresion el : elementos) {
+            Operando val = generar(el);
+            valores.add(val);
+            Tipo t = (val != null) ? val.getTipo() : null;
+            if (t == null) continue;
+            if (tipoElem == null) {
+                tipoElem = t;
+            } else if (tipoElem.getDimensiones() == 0 && t.getDimensiones() == 0
+                    && ((VerificadorTipos.esEntero(tipoElem) && VerificadorTipos.esDecimal(t))
+                    || (VerificadorTipos.esDecimal(tipoElem) && VerificadorTipos.esEntero(t)))) {
+                tipoElem = VerificadorTipos.DECIMAL;
+            }
+        }
+        Tipo tipoArr = (tipoElem != null)
+                ? new Tipo(tipoElem.getBase(), tipoElem.getNombreTipo(), tipoElem.getDimensiones() + 1)
+                : null;
+        Operando temp = ctx.nuevoTemporal(tipoArr);
+        ctx.emitir(OpCuarteta.ARR_NEW, Operando.referencia("LISTA", tipoElem), Operando.entero(valores.size()), temp);
+        for (int i = 0; i < valores.size(); i++) {
+            ctx.emitir(OpCuarteta.ARR_SET, valores.get(i), Operando.entero(i), temp);
         }
         return temp;
     }

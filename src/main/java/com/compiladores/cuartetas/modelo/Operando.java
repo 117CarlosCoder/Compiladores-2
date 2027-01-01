@@ -55,6 +55,10 @@ public class Operando {
         return literal(valor, VerificadorTipos.CADENA);
     }
 
+    public static Operando nulo() {
+        return literal(null, VerificadorTipos.NULO);
+    }
+
     public static Operando variable(Simbolo simbolo) {
         Tipo t = (simbolo != null) ? simbolo.getTipo() : null;
         String nombre = (simbolo != null) ? simbolo.getNombre() : "";

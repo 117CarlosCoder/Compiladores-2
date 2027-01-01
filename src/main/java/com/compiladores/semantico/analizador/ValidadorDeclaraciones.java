@@ -3,6 +3,7 @@ package com.compiladores.semantico.analizador;
 import com.compiladores.ast.Expresion;
 import com.compiladores.ast.Instruccion;
 import com.compiladores.ast.NodoAST;
+import com.compiladores.ast.expresiones.ExpresionLectura;
 import com.compiladores.ast.expresiones.ListaValores;
 import com.compiladores.ast.expresiones.Literal;
 import com.compiladores.ast.expresiones.NuevoObjeto;
@@ -65,6 +66,13 @@ public final class ValidadorDeclaraciones {
         }
         if (dv.getValorInicial() == null) return;
 
+        if (dv.getValorInicial() instanceof ExpresionLectura) {
+            if (tipoDeclarado != null && !esTipoLegible(tipoDeclarado)) {
+                ctx.error(dv, "No se puede leer un valor de consola en una variable de tipo " + tipoDeclarado);
+            }
+            return;
+        }
+
         if (dv.getValorInicial() instanceof ListaValores lista && esCompuesto(tipoDeclarado)) {
             validarInicializacionEstructura(dv, tipoDeclarado.getNombreTipo(), lista, eval, ctx);
             return;
@@ -100,6 +108,13 @@ public final class ValidadorDeclaraciones {
 
         if ("=".equals(op) && asig.getValor() instanceof ListaValores lista && esCompuesto(tipoDestino)) {
             validarInicializacionEstructura(asig, tipoDestino.getNombreTipo(), lista, eval, ctx);
+            return;
+        }
+
+        if ("=".equals(op) && asig.getValor() instanceof ExpresionLectura) {
+            if (tipoDestino != null && !esTipoLegible(tipoDestino)) {
+                ctx.error(asig, "No se puede leer un valor de consola en un destino de tipo " + tipoDestino);
+            }
             return;
         }
 
@@ -152,6 +167,10 @@ public final class ValidadorDeclaraciones {
                 ctx.error(valExpr, "Campo '" + campos.get(i).getNombre() + "' de '" + nombreStruct + "' esperaba " + tipoCampo + " y se obtuvo " + tipoVal);
             }
         }
+    }
+
+    private static boolean esTipoLegible(Tipo tipo) {
+        return esEntero(tipo) || esDecimal(tipo) || esCaracter(tipo) || esCadena(tipo) || esBooleano(tipo);
     }
 
     public static Integer evaluarConstanteEntera(Expresion expr) {

@@ -29,10 +29,6 @@ public class ConstructorTablaSimbolos {
     private List<ErrorCompilacion> errores;
     private List<ArregloPendiente> arreglosPendientes;
 
-    public TablaSimbolos construir(ProyectoAST proyecto) {
-        return construir(proyecto, null);
-    }
-
     public TablaSimbolos construir(ProyectoAST proyecto, List<ErrorCompilacion> errores) {
         this.tabla = new TablaSimbolos();
         this.errores = errores;
@@ -43,19 +39,6 @@ public class ConstructorTablaSimbolos {
         if (proyecto.getPrincipal() != null) {
             registrarPrograma(proyecto.getPrincipal(), proyecto.getArchivoPrincipal());
         }
-        finalizarTabla();
-        return tabla;
-    }
-
-    public TablaSimbolos construir(Programa programa, String archivo) {
-        return construir(programa, archivo, null);
-    }
-
-    public TablaSimbolos construir(Programa programa, String archivo, List<ErrorCompilacion> errores) {
-        this.tabla = new TablaSimbolos();
-        this.errores = errores;
-        this.arreglosPendientes = new ArrayList<>();
-        registrarPrograma(programa, archivo);
         finalizarTabla();
         return tabla;
     }

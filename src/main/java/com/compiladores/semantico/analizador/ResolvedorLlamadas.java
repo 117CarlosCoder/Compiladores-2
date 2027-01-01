@@ -91,7 +91,9 @@ public class ResolvedorLlamadas {
             ctx.error(nuevo, "Llamada ambigua al constructor '" + clase + "' con argumentos " + tiposArgs
                     + ": coincide con " + formatearSobrecargas(coincidencias));
         } else {
-            ctx.getTabla().asociarSimbolo(nuevo, coincidencias.getFirst());
+            Simbolo elegido = coincidencias.getFirst();
+            ValidadorPOO.validarVisibilidad(elegido, nuevo, ctx);
+            ctx.getTabla().asociarSimbolo(nuevo, elegido);
         }
         return Tipo.clase(clase);
     }
@@ -172,7 +174,7 @@ public class ResolvedorLlamadas {
                 return List.of(cand);
             }
         }
-        // 2. Coincidencia compatible (promoción ENTERO->DECIMAL, polimorfismo, NULO)
+        // 2. Coincidencia compatible
         List<Simbolo> compatibles = new ArrayList<>();
         Set<String> sobrecargasAgregadas = new HashSet<>();
         for (Simbolo cand : candidatos) {
