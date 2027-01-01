@@ -153,15 +153,6 @@ public final class FabricaComponentes {
         return area;
     }
 
-    public static JPanel panelMensajeCentrado(String mensaje) {
-        JPanel p = new JPanel(new BorderLayout());
-        JLabel lbl = new JLabel(mensaje, SwingConstants.CENTER);
-        lbl.setFont(TemaUi.FUENTE_UI);
-        lbl.setEnabled(false);
-        p.add(lbl, BorderLayout.CENTER);
-        return p;
-    }
-
     public static DefaultTableModel modeloTablaSoloLectura(String[] columnas) {
         return new DefaultTableModel(columnas, 0) {
             @Override

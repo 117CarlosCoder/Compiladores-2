@@ -1,6 +1,6 @@
 package com.compiladores.ui.consola;
 
-import com.compiladores.cuartetas.Cuarteta;
+import com.compiladores.cuartetas.modelo.Cuarteta;
 import com.compiladores.graphviz.DatosGrafoAst;
 import com.compiladores.semantico.tabla.Simbolo;
 import com.compiladores.semantico.tipos.EntradaTipo;
@@ -20,11 +20,7 @@ import java.util.function.Consumer;
 public class PanelInferior extends JPanel {
 
     private static final int TAB_CONSOLA = 0;
-    private static final int TAB_SIMBOLOS = 1;
-    private static final int TAB_TIPOS = 2;
     private static final int TAB_ERRORES = 3;
-    private static final int TAB_CUARTETAS = 4;
-    private static final int TAB_C3D = 5;
 
     private final JTabbedPane pestanas;
     private final PanelConsola panelConsola;
@@ -32,13 +28,14 @@ public class PanelInferior extends JPanel {
     private final PanelTablaTipos panelTipos;
     private final PanelErrores panelErrores;
     private final PanelCuartetas panelCuartetas;
-    private final PanelCodigoC3D panelC3D;
-    private final PanelAssembler panelAssembler;
+    private final PanelCodigoGenerado panelC3D;
+    private final PanelCodigoGenerado panelAssembler;
     private final PanelAstVisual panelAst;
     @Setter
     private Runnable alMinimizar;
 
-    public PanelInferior(Runnable alEjecutarC, Runnable alExportarC, Runnable alExportarAsm,
+    public PanelInferior(Runnable alEjecutarC, Runnable alExportarC,
+                         Runnable alEjecutarAsm, Runnable alExportarAsm,
                          Runnable alExportarDot, Runnable alExportarSvg) {
         super(new BorderLayout());
 
@@ -60,8 +57,22 @@ public class PanelInferior extends JPanel {
         panelTipos = new PanelTablaTipos();
         panelErrores = new PanelErrores();
         panelCuartetas = new PanelCuartetas();
-        panelC3D = new PanelCodigoC3D(alEjecutarC, alExportarC);
-        panelAssembler = new PanelAssembler(alExportarAsm);
+        panelC3D = new PanelCodigoGenerado(
+                "Código de Tres Direcciones (C)",
+                "// Compila un archivo sin errores para generar el Código de Tres Direcciones (C).",
+                "Ejecutar C",
+                "Exportar .c",
+                alEjecutarC,
+                alExportarC
+        );
+        panelAssembler = new PanelCodigoGenerado(
+                "Assembler RISC-V (.s)",
+                "# Compila un archivo sin errores para generar el código Assembler RISC-V (.s).",
+                "Ejecutar RISC-V",
+                "Exportar .s",
+                alEjecutarAsm,
+                alExportarAsm
+        );
         panelAst = new PanelAstVisual(alExportarDot, alExportarSvg);
 
         pestanas.addTab("Consola", FabricaComponentes.icono(Feather.TERMINAL), panelConsola);
@@ -116,6 +127,14 @@ public class PanelInferior extends JPanel {
         return panelC3D.getCodigoActual();
     }
 
+    public void mostrarCodigoRiscV(String codigo) {
+        panelAssembler.mostrar(codigo);
+    }
+
+    public String getCodigoRiscVActual() {
+        return panelAssembler.getCodigoActual();
+    }
+
     public void mostrarAst(DatosGrafoAst datosAst) {
         panelAst.mostrarDatos(datosAst);
     }
@@ -140,14 +159,9 @@ public class PanelInferior extends JPanel {
     }
 
     public void irAConsola() { pestanas.setSelectedIndex(TAB_CONSOLA); }
-    public void irASimbolos() { pestanas.setSelectedIndex(TAB_SIMBOLOS); }
-    public void irATipos() { pestanas.setSelectedIndex(TAB_TIPOS); }
     public void irAErrores() { pestanas.setSelectedIndex(TAB_ERRORES); }
-    public void irACuartetas() { pestanas.setSelectedIndex(TAB_CUARTETAS); }
-    public void irACodigoC3D() { pestanas.setSelectedIndex(TAB_C3D); }
 
     public DefaultTableModel getModeloSimbolos() { return panelSimbolos.getModelo(); }
     public DefaultTableModel getModeloTipos() { return panelTipos.getModelo(); }
     public DefaultTableModel getModeloErrores() { return panelErrores.getModelo(); }
-    public DefaultTableModel getModeloCuartetas() { return panelCuartetas.getModelo(); }
 }

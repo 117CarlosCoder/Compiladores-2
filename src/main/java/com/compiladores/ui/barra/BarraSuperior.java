@@ -18,7 +18,6 @@ public class BarraSuperior extends JToolBar {
             Runnable alCompilar,
             Runnable alDetener,
             Runnable alLimpiar,
-            Runnable alNuevoProyecto,
             Runnable alAbrirArchivo,
             Runnable alGuardarArchivo,
             Runnable alGuardarComo,
@@ -62,7 +61,6 @@ public class BarraSuperior extends JToolBar {
         };
         panelAcciones.setOpaque(false);
 
-        // 1. Lenguaje y ejecución (Compilar es la única acción primaria sólida)
         selectorLenguaje = new JComboBox<>(Lenguaje.values());
         selectorLenguaje.setFont(TemaUi.FUENTE_UI_BOLD);
         selectorLenguaje.setPreferredSize(new Dimension(132, 30));
@@ -75,12 +73,10 @@ public class BarraSuperior extends JToolBar {
 
         agregarSeparador(panelAcciones);
 
-        // 2. Archivos (acciones frecuentes directas + menú Archivo)
         panelAcciones.add(FabricaComponentes.botonSecundario("Abrir", Feather.FILE_TEXT, acciones.alAbrirArchivo()));
         panelAcciones.add(FabricaComponentes.botonSecundario("Guardar", Feather.SAVE, acciones.alGuardarArchivo()));
 
         JPopupMenu menuArchivo = new JPopupMenu();
-        menuArchivo.add(FabricaComponentes.itemMenu("Nuevo proyecto", Feather.PACKAGE, acciones.alNuevoProyecto()));
         menuArchivo.add(FabricaComponentes.itemMenu("Abrir carpeta", Feather.FOLDER, acciones.alAbrirCarpeta()));
         menuArchivo.addSeparator();
         menuArchivo.add(FabricaComponentes.itemMenu("Guardar como...", Feather.SAVE, acciones.alGuardarComo()));
@@ -89,7 +85,6 @@ public class BarraSuperior extends JToolBar {
 
         agregarSeparador(panelAcciones);
 
-        // 3. Reportes (menú limpio + acceso rápido a Traza)
         JPopupMenu menuReportes = new JPopupMenu();
         menuReportes.add(FabricaComponentes.itemMenu("Tabla de Símbolos", Feather.LIST, acciones.alVerSimbolos()));
         menuReportes.add(FabricaComponentes.itemMenu("Tabla de Tipos", Feather.TAG, acciones.alVerTipos()));
@@ -99,7 +94,6 @@ public class BarraSuperior extends JToolBar {
         panelAcciones.add(FabricaComponentes.botonMenu("Reportes", Feather.LIST, menuReportes));
         panelAcciones.add(FabricaComponentes.botonSecundario("Traza", Feather.TERMINAL, acciones.alVerTraza()));
 
-        // 4. Controles de paneles estilo VS Code + selector de tema a la derecha
         toggleExplorador = FabricaComponentes.botonAlternarIcono(
                 "Mostrar/ocultar Explorador (Ctrl+B)", Feather.SIDEBAR, true, acciones.alToggleExplorador());
         toggleEditor = FabricaComponentes.botonAlternarIcono(

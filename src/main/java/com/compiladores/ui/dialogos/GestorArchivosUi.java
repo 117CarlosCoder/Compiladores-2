@@ -54,7 +54,7 @@ public class GestorArchivosUi {
             barraSuperior.seleccionarLenguajePorExtension(archivo.getName());
             barraEstado.setEstado("Abierto: " + archivo.getName(), null);
         } catch (IOException ex) {
-            barraEstado.setEstado("Error al leer archivo: " + ex.getMessage(), TemaUi.ROJO_DESTRUCTIVO);
+            mostrarError("Error al leer archivo: " + ex.getMessage());
         }
     }
 
@@ -74,6 +74,7 @@ public class GestorArchivosUi {
         panelEditor.setArchivoActual(destino);
         barraSuperior.seleccionarLenguajePorExtension(destino.getName());
         escribirArchivo(destino);
+        panelExplorador.recargar();
     }
 
     public void abrirArchivoDialogo() {
@@ -92,42 +93,121 @@ public class GestorArchivosUi {
         }
     }
 
-    public void nuevoProyectoDialogo() {
-        Frame owner = (padre instanceof Frame f) ? f : null;
-        DialogoNuevoProyecto dlg = new DialogoNuevoProyecto(owner);
-        dlg.setVisible(true);
-        if (dlg.isConfirmado()) {
-            avisoPendiente("Crear proyecto '" + dlg.getNombreProyecto() + "' en " + dlg.getUbicacion());
+    public void nuevoArchivoEnExplorador() {
+        File carpeta = obtenerCarpetaDestino();
+        if (carpeta == null) {
+            mostrarError("Abre una carpeta primero para crear archivos.");
+            return;
+        }
+        String nombre = DialogosArchivo.pedirNombreArchivo(padre);
+        if (nombre == null || nombre.isBlank()) return;
+        try {
+            File creado = UtilidadArchivos.crearArchivo(carpeta, nombre);
+            panelExplorador.recargar();
+            cargarArchivo(creado);
+            barraEstado.setEstado("Archivo creado: " + creado.getName(), TemaUi.VERDE_ACENTO);
+        } catch (IOException ex) {
+            mostrarError("No se pudo crear el archivo: " + ex.getMessage());
         }
     }
 
-    public void nuevoArchivoEnExplorador() {
-        String nombre = DialogosArchivo.pedirNombreArchivo(padre);
-        if (nombre != null && !nombre.isBlank()) avisoPendiente("Crear archivo '" + nombre + "'");
-    }
-
     public void nuevaCarpetaEnExplorador() {
+        File carpeta = obtenerCarpetaDestino();
+        if (carpeta == null) {
+            mostrarError("Abre una carpeta primero para crear subcarpetas.");
+            return;
+        }
         String nombre = DialogosArchivo.pedirNombreCarpeta(padre);
-        if (nombre != null && !nombre.isBlank()) avisoPendiente("Crear carpeta '" + nombre + "'");
+        if (nombre == null || nombre.isBlank()) return;
+        try {
+            File creada = UtilidadArchivos.crearCarpeta(carpeta, nombre);
+            panelExplorador.recargar();
+            barraEstado.setEstado("Carpeta creada: " + creada.getName(), TemaUi.VERDE_ACENTO);
+        } catch (IOException ex) {
+            mostrarError("No se pudo crear la carpeta: " + ex.getMessage());
+        }
     }
 
     public void renombrarEnExplorador() {
         File sel = panelExplorador.getArchivoSeleccionado();
-        if (sel != null) {
-            String nuevo = DialogosArchivo.pedirNuevoNombre(padre, sel.getName());
-            if (nuevo != null && !nuevo.isBlank()) avisoPendiente("Renombrar a '" + nuevo + "'");
+        if (sel == null) return;
+        if (sel.equals(panelExplorador.getCarpetaRaiz())) {
+            mostrarError("No se puede renombrar la carpeta raíz abierta.");
+            return;
+        }
+        String nuevo = DialogosArchivo.pedirNuevoNombre(padre, sel.getName());
+        if (nuevo == null || nuevo.isBlank() || nuevo.trim().equals(sel.getName())) return;
+        try {
+            File renombrado = UtilidadArchivos.renombrar(sel, nuevo);
+            panelEditor.actualizarRutaSiAbierto(sel, renombrado);
+            panelExplorador.recargar();
+            barraEstado.setEstado("Renombrado a: " + renombrado.getName(), TemaUi.VERDE_ACENTO);
+        } catch (IOException ex) {
+            mostrarError("No se pudo renombrar: " + ex.getMessage());
         }
     }
 
     public void eliminarEnExplorador() {
         File sel = panelExplorador.getArchivoSeleccionado();
-        if (sel != null && DialogosArchivo.confirmarEliminacion(padre, sel.getName())) {
-            avisoPendiente("Eliminar '" + sel.getName() + "'");
+        if (sel == null) return;
+        if (sel.equals(panelExplorador.getCarpetaRaiz())) {
+            mostrarError("No se puede eliminar la carpeta raíz abierta.");
+            return;
+        }
+        if (!DialogosArchivo.confirmarEliminacion(padre, sel.getName())) return;
+        try {
+            UtilidadArchivos.eliminarRecursivo(sel);
+            panelEditor.cerrarSiAbierto(sel);
+            panelExplorador.recargar();
+            barraEstado.setEstado("Eliminado: " + sel.getName(), TemaUi.VERDE_ACENTO);
+        } catch (IOException ex) {
+            mostrarError("No se pudo eliminar: " + ex.getMessage());
         }
     }
 
-    public void avisoPendiente(String accion) {
-        DialogosArchivo.mostrarAviso(padre, "Próxima fase", accion + " estará disponible en la siguiente fase.");
+    public void descargarProyectoZip() {
+        File raiz = panelExplorador.getCarpetaRaiz();
+        if (raiz == null || !raiz.exists()) {
+            mostrarError("No hay una carpeta de proyecto abierta para descargar.");
+            return;
+        }
+        exportarComoZip(raiz, "Descargar proyecto en ZIP");
+    }
+
+    public void descargarSeleccionadoZip() {
+        File objetivo = panelExplorador.getArchivoSeleccionado();
+        if (objetivo == null) objetivo = panelExplorador.getCarpetaRaiz();
+        if (objetivo == null || !objetivo.exists()) {
+            mostrarError("Selecciona un archivo o carpeta para descargar.");
+            return;
+        }
+        exportarComoZip(objetivo, "Descargar '" + objetivo.getName() + "' en ZIP");
+    }
+
+    private void exportarComoZip(File origen, String titulo) {
+        JFileChooser fc = new JFileChooser(".");
+        fc.setDialogTitle(titulo);
+        fc.setSelectedFile(new File(origen.getName() + ".zip"));
+        fc.setFileFilter(new FileNameExtensionFilter("Archivo ZIP (*.zip)", "zip"));
+        if (fc.showSaveDialog(padre) != JFileChooser.APPROVE_OPTION) return;
+
+        File destino = fc.getSelectedFile();
+        if (!destino.getName().toLowerCase().endsWith(".zip")) {
+            destino = new File(destino.getParentFile(), destino.getName() + ".zip");
+        }
+        try {
+            UtilidadArchivos.comprimirEnZip(origen, destino);
+            barraEstado.setEstado("ZIP guardado: " + destino.getName(), TemaUi.VERDE_ACENTO);
+            DialogosArchivo.mostrarAviso(padre, "Descarga completada", "Se guardó correctamente:\n" + destino.getAbsolutePath());
+        } catch (IOException ex) {
+            mostrarError("Error al generar ZIP: " + ex.getMessage());
+        }
+    }
+
+    private File obtenerCarpetaDestino() {
+        File sel = panelExplorador.getArchivoSeleccionado();
+        if (sel != null) return sel.isDirectory() ? sel : sel.getParentFile();
+        return panelExplorador.getCarpetaRaiz();
     }
 
     private void escribirArchivo(File archivo) {
@@ -136,8 +216,13 @@ public class GestorArchivosUi {
             panelEditor.marcarGuardadoActual();
             barraEstado.setEstado("Guardado: " + archivo.getName(), TemaUi.VERDE_ACENTO);
         } catch (IOException ex) {
-            barraEstado.setEstado("Error al guardar: " + ex.getMessage(), TemaUi.ROJO_DESTRUCTIVO);
+            mostrarError("Error al guardar: " + ex.getMessage());
         }
+    }
+
+    private void mostrarError(String mensaje) {
+        barraEstado.setEstado(mensaje, TemaUi.colorDestructivo());
+        JOptionPane.showMessageDialog(padre, mensaje, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
     private JFileChooser selectorCodigo(String titulo) {

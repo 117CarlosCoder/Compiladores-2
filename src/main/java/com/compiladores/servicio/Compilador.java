@@ -2,9 +2,10 @@ package com.compiladores.servicio;
 
 import com.compiladores.ast.ProyectoAST;
 import com.compiladores.c3d.GeneradorC3D;
-import com.compiladores.cuartetas.Cuarteta;
 import com.compiladores.cuartetas.GeneradorCuartetas;
+import com.compiladores.cuartetas.modelo.Cuarteta;
 import com.compiladores.graphviz.DatosGrafoAst;
+import com.compiladores.riscv.GeneradorRiscV;
 import com.compiladores.semantico.analizador.AnalizadorSemantico;
 import com.compiladores.semantico.constructor.ConstructorTablaSimbolos;
 import com.compiladores.semantico.tabla.AsignadorPosiciones;
@@ -60,23 +61,25 @@ public class Compilador {
             if (errores.isEmpty()) {
                 List<Cuarteta> cuartetas = new GeneradorCuartetas().generar(proyecto, tabla);
                 String codigoC3D = new GeneradorC3D().generar(cuartetas, tabla);
+                String codigoRiscV = new GeneradorRiscV().generar(cuartetas, tabla);
                 consola.append("[OK] Cuartetas generadas (").append(cuartetas.size()).append(" cuarteta(s))\n");
                 consola.append("[OK] Código C3D (C) generado (").append(codigoC3D.lines().count()).append(" líneas)\n");
+                consola.append("[OK] Assembler RISC-V (.s) generado (").append(codigoRiscV.lines().count()).append(" líneas)\n");
                 consola.append("\n[FIN] Compilación finalizada sin errores.");
                 return new ResultadoCompilacion(true, consola.toString(), errores, simbolos, tipos,
                         "Compilación exitosa — " + simbolos.size() + " símbolo(s), " + cuartetas.size() + " cuarteta(s)",
-                        traza, cuartetas, codigoC3D, datosAst);
+                        traza, cuartetas, codigoC3D, codigoRiscV, datosAst);
             }
 
             ordenarErrores(errores, proyecto);
             consola.append("\n[ERROR] Se detectaron ").append(errores.size()).append(" error(es) semántico(s):\n");
             for (ErrorCompilacion err : errores) consola.append("  ").append(err).append("\n");
-            return new ResultadoCompilacion(false, consola.toString(), errores, simbolos, tipos, "Errores semánticos (" + errores.size() + ")", traza, Collections.emptyList(), "", datosAst);
+            return new ResultadoCompilacion(false, consola.toString(), errores, simbolos, tipos, "Errores semánticos (" + errores.size() + ")", traza, Collections.emptyList(), "", "", datosAst);
         } else {
             ordenarErrores(errores, proyecto);
             consola.append("[ERROR] Se detectaron ").append(errores.size()).append(" error(es):\n");
             for (ErrorCompilacion err : errores) consola.append("  ").append(err).append("\n");
-            return new ResultadoCompilacion(false, consola.toString(), errores, Collections.emptyList(), Collections.emptyList(), "Errores detectados (" + errores.size() + ")", "", Collections.emptyList(), "", null);
+            return new ResultadoCompilacion(false, consola.toString(), errores, Collections.emptyList(), Collections.emptyList(), "Errores detectados (" + errores.size() + ")", "", Collections.emptyList(), "", "", null);
         }
     }
 

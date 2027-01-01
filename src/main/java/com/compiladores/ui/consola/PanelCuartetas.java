@@ -19,7 +19,6 @@ public class PanelCuartetas extends JPanel {
             "#", "Operador", "Arg 1", "Arg 2", "Resultado"
     };
 
-    @Getter
     private final DefaultTableModel modelo;
     private final JLabel lblConteo;
     private List<Cuarteta> ultimasCuartetas = Collections.emptyList();

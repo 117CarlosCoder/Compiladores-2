@@ -34,7 +34,7 @@ public class VentanaPrincipal extends JFrame {
     private final BarraEstado barraEstado;
     private final GestorPanelesUi gestorPaneles;
     private final GestorArchivosUi gestorArchivos;
-    private final GestorEjecucionC gestorEjecucionC;
+    private final GestorEjecucion gestorEjecucion;
     private final Compilador compilador = new Compilador();
     private String ultimaTraza = "Compila un archivo para ver la traza paso a paso del análisis semántico.";
 
@@ -53,7 +53,8 @@ public class VentanaPrincipal extends JFrame {
         panelInferior = new PanelInferior(
                 this::ejecutarC,
                 this::exportarC,
-                () -> gestorArchivos().avisoPendiente("Exportar Assembler RISC-V (.s)"),
+                this::ejecutarRiscV,
+                this::exportarAsm,
                 this::exportarDot,
                 this::exportarSvg
         );
@@ -65,24 +66,23 @@ public class VentanaPrincipal extends JFrame {
                         () -> gestorArchivos().nuevaCarpetaEnExplorador(),
                         () -> gestorArchivos().renombrarEnExplorador(),
                         () -> gestorArchivos().eliminarEnExplorador(),
-                        () -> gestorArchivos().avisoPendiente("Descargar carpeta en ZIP"),
-                        () -> gestorArchivos().avisoPendiente("Abrir en explorador del sistema")
+                        () -> gestorArchivos().descargarSeleccionadoZip()
                 )
         );
 
         gestorPaneles = new GestorPanelesUi(panelExplorador, panelEditor, panelInferior);
-        gestorEjecucionC = new GestorEjecucionC(panelInferior, barraEstado, () -> gestorPaneles.setConsolaVisible(true));
+        gestorEjecucion = new GestorEjecucion(panelInferior, barraEstado, () -> gestorPaneles.setConsolaVisible(true));
+        panelInferior.setAlEnviarEntradaConsola(gestorEjecucion::enviarEntrada);
 
         barraSuperior = new BarraSuperior(new BarraSuperior.AccionesBarra(
                 this::compilar,
-                gestorEjecucionC::detener,
+                this::detenerEjecucion,
                 this::limpiar,
-                () -> gestorArchivos().nuevoProyectoDialogo(),
                 () -> gestorArchivos().abrirArchivoDialogo(),
                 () -> gestorArchivos().guardarArchivo(),
                 () -> gestorArchivos().guardarArchivoComo(),
                 () -> gestorArchivos().abrirCarpetaDialogo(),
-                () -> gestorArchivos().avisoPendiente("Descargar proyecto en ZIP"),
+                () -> gestorArchivos().descargarProyectoZip(),
                 () -> DialogoReportes.mostrarTabla(this, "Tabla de Símbolos", panelInferior.getModeloSimbolos()),
                 () -> DialogoReportes.mostrarTabla(this, "Catálogo de Tipos", panelInferior.getModeloTipos()),
                 () -> DialogoReportes.mostrarTabla(this, "Reporte de Errores", panelInferior.getModeloErrores()),
@@ -133,7 +133,7 @@ public class VentanaPrincipal extends JFrame {
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
-                gestorEjecucionC.detenerSiActivo();
+                detenerTodoSiActivo();
             }
         });
     }
@@ -169,7 +169,7 @@ public class VentanaPrincipal extends JFrame {
         File carpetaArchivo = archivoActual != null ? archivoActual.getParentFile() : null;
         File carpetaRaiz = panelExplorador.getCarpetaRaiz();
 
-        gestorEjecucionC.detenerSiActivo();
+        detenerTodoSiActivo();
         ResultadoCompilacion res = compilador.compilar(codigo, lenguaje, nombre, carpetaArchivo, carpetaRaiz);
         ultimaTraza = res.trazaSemantica();
         gestorPaneles.setConsolaVisible(true);
@@ -179,6 +179,7 @@ public class VentanaPrincipal extends JFrame {
         panelInferior.mostrarTipos(res.tipos());
         panelInferior.mostrarCuartetas(res.cuartetas());
         panelInferior.mostrarCodigoC3D(res.codigoC3D());
+        panelInferior.mostrarCodigoRiscV(res.codigoRiscV());
         panelInferior.mostrarAst(res.datosAst());
 
         if (res.exito()) {
@@ -191,7 +192,19 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private void ejecutarC() {
-        gestorEjecucionC.ejecutar(panelInferior.getCodigoC3DActual());
+        gestorEjecucion.ejecutarC(panelInferior.getCodigoC3DActual());
+    }
+
+    private void ejecutarRiscV() {
+        gestorEjecucion.ejecutarRiscV(panelInferior.getCodigoRiscVActual());
+    }
+
+    private void detenerEjecucion() {
+        gestorEjecucion.detener();
+    }
+
+    private void detenerTodoSiActivo() {
+        gestorEjecucion.detenerSiActivo();
     }
 
     private void exportarC() {
@@ -203,8 +216,17 @@ public class VentanaPrincipal extends JFrame {
         guardarArchivoTexto("Exportar Código C3D (.c)", "programa_c3d.c", "Código Fuente C (*.c)", "c", codigoC);
     }
 
+    private void exportarAsm() {
+        String codigoAsm = panelInferior.getCodigoRiscVActual();
+        if (codigoAsm == null || codigoAsm.isBlank()) {
+            barraEstado.setEstado("Compila un archivo sin errores primero para exportar el .s.", TemaUi.colorDestructivo());
+            return;
+        }
+        guardarArchivoTexto("Exportar Assembler RISC-V (.s)", "programa_riscv.s", "Assembler RISC-V (*.s)", "s", codigoAsm);
+    }
+
     private void limpiar() {
-        gestorEjecucionC.detenerSiActivo();
+        detenerTodoSiActivo();
         panelEditor.limpiarPestanaActiva();
         panelInferior.limpiar();
         ultimaTraza = "Compila un archivo para ver la traza paso a paso del análisis semántico.";

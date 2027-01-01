@@ -12,8 +12,7 @@ public class MenuContextualExplorador extends JPopupMenu {
             Runnable alNuevaCarpeta,
             Runnable alRenombrar,
             Runnable alEliminar,
-            Runnable alDescargarZip,
-            Runnable alAbrirEnSistema
+            Runnable alDescargarZip
     ) {
     }
 
@@ -28,8 +27,7 @@ public class MenuContextualExplorador extends JPopupMenu {
         }
 
         addSeparator();
-        add(crearItem("Descargar Carpeta (ZIP)...", Feather.ARCHIVE, acciones.alDescargarZip()));
-        add(crearItem("Abrir en Explorador del Sistema", Feather.EXTERNAL_LINK, acciones.alAbrirEnSistema()));
+        add(crearItem("Descargar en ZIP...", Feather.ARCHIVE, acciones.alDescargarZip()));
     }
 
     private JMenuItem crearItem(String texto, Feather icono, Runnable accion) {

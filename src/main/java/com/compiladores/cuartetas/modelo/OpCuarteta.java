@@ -15,7 +15,7 @@ public enum OpCuarteta {
     // Asignación
     ASIG("="),
 
-    // Control de flujo y saltos condicionales (slide 07 / Libro del Dragón)
+    // Control de flujo y saltos condicionales
     LABEL("LABEL"),
     GOTO("GOTO"),
     IF_IGUAL("IF=="),
@@ -25,7 +25,7 @@ public enum OpCuarteta {
     IF_MAYOR("IF>"),
     IF_MAYOR_IGUAL("IF>="),
 
-    // Arreglos (lectura =[], escritura []= con arg1=valor, arg2=índice, res=arreglo)
+    // Arreglos
     ARR_NEW("ARR_NEW"),
     ARR_GET("=[]"),
     ARR_SET("[]="),
@@ -36,7 +36,7 @@ public enum OpCuarteta {
     GET_FIELD("GET_FIELD"),
     SET_FIELD("SET_FIELD"),
 
-    // Subrutinas (PROC/ENDPROC con nombre en arg1)
+    // Subrutinas
     PROC("PROC"),
     ENDPROC("ENDPROC"),
     PARAM("PARAM"),

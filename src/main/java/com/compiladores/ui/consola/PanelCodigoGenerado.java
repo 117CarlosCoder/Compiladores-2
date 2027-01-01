@@ -8,20 +8,22 @@ import org.kordamp.ikonli.feather.Feather;
 import javax.swing.*;
 import java.awt.*;
 
-public class PanelCodigoC3D extends JPanel {
+public class PanelCodigoGenerado extends JPanel {
 
-    private static final String PLACEHOLDER = "// Compila un archivo sin errores para generar el Código de Tres Direcciones (C).";
-
+    private final String placeholder;
     private final JTextArea areaCodigo;
     private final JLabel lblInfo;
     @Getter
     private String codigoActual = "";
 
-    public PanelCodigoC3D(Runnable alEjecutarC, Runnable alExportarC) {
+    public PanelCodigoGenerado(String tituloTexto, String placeholder,
+                               String textoEjecutar, String textoExportar,
+                               Runnable alEjecutar, Runnable alExportar) {
         super(new BorderLayout());
+        this.placeholder = placeholder;
 
         JPanel barra = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
-        JLabel titulo = new JLabel("Código de Tres Direcciones (C)");
+        JLabel titulo = new JLabel(tituloTexto);
         titulo.setFont(TemaUi.FUENTE_UI_BOLD);
 
         lblInfo = new JLabel("0 líneas");
@@ -30,12 +32,12 @@ public class PanelCodigoC3D extends JPanel {
 
         barra.add(titulo);
         barra.add(lblInfo);
-        barra.add(FabricaComponentes.botonPrimario("Ejecutar C", Feather.PLAY, alEjecutarC));
-        barra.add(FabricaComponentes.botonSecundario("Exportar .c", Feather.DOWNLOAD, alExportarC));
+        barra.add(FabricaComponentes.botonPrimario(textoEjecutar, Feather.PLAY, alEjecutar));
+        barra.add(FabricaComponentes.botonSecundario(textoExportar, Feather.DOWNLOAD, alExportar));
         barra.add(FabricaComponentes.botonSecundario("Copiar", Feather.COPY, this::copiar));
 
         areaCodigo = FabricaComponentes.areaSoloLectura();
-        areaCodigo.setText(PLACEHOLDER);
+        areaCodigo.setText(placeholder);
 
         add(barra, BorderLayout.NORTH);
         add(FabricaComponentes.scrollLimpio(areaCodigo), BorderLayout.CENTER);
@@ -44,7 +46,7 @@ public class PanelCodigoC3D extends JPanel {
     public void mostrar(String codigo) {
         this.codigoActual = (codigo != null) ? codigo : "";
         if (this.codigoActual.isBlank()) {
-            areaCodigo.setText(PLACEHOLDER);
+            areaCodigo.setText(placeholder);
             lblInfo.setText("0 líneas");
         } else {
             areaCodigo.setText(this.codigoActual);
@@ -55,7 +57,7 @@ public class PanelCodigoC3D extends JPanel {
 
     public void limpiar() {
         this.codigoActual = "";
-        areaCodigo.setText(PLACEHOLDER);
+        areaCodigo.setText(placeholder);
         lblInfo.setText("0 líneas");
     }
 
